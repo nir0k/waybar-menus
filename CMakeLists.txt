@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(waybar-menus VERSION 0.6.0 LANGUAGES CXX)
+project(waybar-menus VERSION 0.7.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -58,9 +58,11 @@ set(SYSTEM_SOURCES
     src/modules/system/charts.cpp
     src/modules/system/module.cpp
     src/modules/system/page.cpp
+    src/modules/system/page_parts.cpp
     src/modules/system/preferences.cpp
     src/modules/system/processes.cpp
     src/modules/system/settings_section.cpp
+    src/modules/system/temperature_page.cpp
 )
 # Parsing, arithmetic and the shared history, testable without a session.
 add_library(system-stats STATIC src/modules/system/stats.cpp src/modules/system/sampler.cpp)

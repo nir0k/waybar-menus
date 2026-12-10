@@ -19,7 +19,7 @@ The project was called `waybar-audio-control` until version 0.3.0; see [Upgradin
 - The bar shows processor load, memory in use, GPU load and the free (or used) share of one filesystem, updated every 2 seconds. Each item can be hidden in the settings; one always stays, so the popup can be opened. A value turns yellow at the warning threshold and gets a red background at the critical one; the colours come from the style sheet.
 - A click on any of them opens one popup: processor load with a 5-minute graph and a bar per thread, GPU load with a graph and video memory, memory (used, cache, available, swap) with its graph, free space of every partition, and the five heaviest programs by processor time and by memory (processes of one name are summed, so memory they share is counted more than once). It closes like the audio popup. It cannot end a process.
 - The GPU is shown only if its driver reports `gpu_busy_percent` in sysfs, as `amdgpu` does. With several such cards the one with the most video memory is taken. Other drivers, including the proprietary NVIDIA one, are not supported: the module and the card are absent. No per-process GPU use.
-- Temperatures are a separate module, `custom/system-temperature`: processor and graphics card as `39°C|43°C`, yellow from the warning threshold and on a red background from the critical one. The popup adds their 5-minute graphs, the junction and video memory temperatures and the fan speed of the card, and the temperature of NVMe drives (SATA drives need the `drivetemp` driver). The processor is read from `k10temp`, `zenpower` or `coretemp`, preferring `Tdie` over `Tctl`; the card from `amdgpu`. A missing sensor is left out. Motherboard sensors and case fans are not read.
+- Temperatures are a separate module, `custom/system-temperature`: processor and graphics card as `39°C|43°C`, yellow from the warning threshold and on a red background from the critical one. A click on it opens a popup of its own with their 5-minute graphs, on which the warning and critical thresholds are drawn, the junction and video memory temperatures and the fan speed of the card, and the temperature of NVMe drives (SATA drives need the `drivetemp` driver). The processor is read from `k10temp`, `zenpower` or `coretemp`, preferring `Tdie` over `Tctl`; the card from `amdgpu`. A missing sensor is left out. Motherboard sensors and case fans are not read.
 - Processor shares of processes are of the whole machine, so 100 % means every thread is busy. Processes are scanned only while the popup is open.
 - The history lives in the runtime directory of the session, so it starts empty after a login. It is collected by the bar modules, without a separate daemon; a pause shows as a gap.
 - A filesystem on a block device is listed once, at its shortest mount point. `/boot` and `/boot/efi` are hidden unless enabled; `tmpfs` and zram are not listed.
@@ -61,7 +61,7 @@ At run time:
 The [releases page](https://github.com/nir0k/waybar-menus/releases) has a package built for Fedora 44 on x86_64. It is not signed and does not update by itself.
 
 ```sh
-sudo dnf install https://github.com/nir0k/waybar-menus/releases/download/v0.6.0/waybar-menus-0.6.0-1.fc44.x86_64.rpm
+sudo dnf install https://github.com/nir0k/waybar-menus/releases/download/v0.7.0/waybar-menus-0.7.0-1.fc44.x86_64.rpm
 ```
 
 The package installs into `/usr`, while the examples and commands below assume a source build in `~/.local`. With the package, replace `~/.local/bin/waybar-menus` with `waybar-menus` and take the examples and the Bluetooth script from `/usr/share/waybar-menus/`. Bar icons are written to `~/.local/share/waybar-menus/bar-icons/`. Remove it with `sudo dnf remove waybar-menus`.
@@ -158,6 +158,7 @@ waybar-menus audio volume up|down        change the default output by 5 %
 waybar-menus audio mute output|input     toggle mute of the default device
 waybar-menus audio export-bar-icons      write the built-in bar icons as SVG files
 waybar-menus system popup                open the system popup, or close the open one
+waybar-menus system temperatures         open the temperature popup, or close the open one
 waybar-menus system status cpu|gpu|memory|disk|temperature
                                          print Waybar JSON every 2 seconds
 waybar-menus system export-bar-icons     write its built-in bar icons as SVG files

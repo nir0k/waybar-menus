@@ -5,6 +5,7 @@
 #include "modules/system/bar.h"
 #include "modules/system/page.h"
 #include "modules/system/sampler.h"
+#include "modules/system/temperature_page.h"
 
 #include <QApplication>
 #include <QLocalServer>
@@ -12,8 +13,8 @@
 namespace sys {
 namespace {
 
-/// Opens the popup, or closes the one that is already open.
-int runPopup(int argc, char **argv)
+/// Opens the utilisation or the temperature popup, or closes it if it is already open.
+int runPopup(int argc, char **argv, bool temperatures)
 {
     QApplication app(argc, argv);
     core::setUpApplication(app);
@@ -21,15 +22,24 @@ int runPopup(int argc, char **argv)
 
     // Any connection asks the running popup to close.
     QLocalServer server;
-    if (!core::claimInstance(server, QStringLiteral("waybar-menus-system-popup")))
+    if (!core::claimInstance(server, temperatures ? QStringLiteral("waybar-menus-temperature-popup")
+                                                  : QStringLiteral("waybar-menus-system-popup")))
         return 0;
 
-    popup::PopupWindow window(app, {QCoreApplication::translate("popup::PopupWindow", "System"),
-                                    [](const ui::Roles &roles, QWidget *parent) -> popup::Page * {
-                                        return new Page(roles, parent);
-                                    },
-                                    // A third card for the GPU needs a wider popup.
-                                    QStringLiteral("system"), findGpu().isEmpty() ? 46 : 66});
+    popup::Content content{QCoreApplication::translate("popup::PopupWindow", "System"),
+                           [](const ui::Roles &roles, QWidget *parent) -> popup::Page * {
+                               return new Page(roles, parent);
+                           },
+                           // A third card for the GPU needs a wider popup.
+                           QStringLiteral("system"), findGpu().isEmpty() ? 46 : 66};
+    if (temperatures) {
+        content = {QCoreApplication::translate("sys::TemperaturePage", "Temperatures"),
+                   [](const ui::Roles &roles, QWidget *parent) -> popup::Page * {
+                       return new TemperaturePage(roles, parent);
+                   },
+                   QStringLiteral("system"), 30};
+    }
+    popup::PopupWindow window(app, content);
     QObject::connect(&server, &QLocalServer::newConnection, &window, &QWidget::close);
     window.show();
     window.setFocus();
@@ -41,8 +51,8 @@ int runPopup(int argc, char **argv)
 /// Runs one system command.
 int run(int argc, char **argv, const QByteArray &command, const QByteArray &argument)
 {
-    if (command == "popup")
-        return runPopup(argc, argv);
+    if (command == "popup" || command == "temperatures")
+        return runPopup(argc, argv, command == "temperatures");
 
     QCoreApplication app(argc, argv);
     core::setUpApplication(app);

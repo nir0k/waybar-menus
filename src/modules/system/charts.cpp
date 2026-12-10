@@ -13,6 +13,19 @@ HistoryChart::HistoryChart(const ui::Roles &roles, QWidget *parent) : QWidget(pa
     setFixedHeight(ui::rem(3.6));
 }
 
+/// Stores the top value.
+void HistoryChart::setScale(int maximum)
+{
+    m_maximum = maximum;
+}
+
+/// Stores the levels.
+void HistoryChart::setThresholds(const Threshold &warning, const Threshold &critical)
+{
+    m_thresholds = {warning, critical};
+    update();
+}
+
 /// Stores the values.
 void HistoryChart::setValues(const QList<qint64> &times, const QList<double> &values)
 {
@@ -29,17 +42,25 @@ void HistoryChart::paintEvent(QPaintEvent *)
     const QRectF frame = QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5);
     painter.setPen(QPen(m_roles.outlineVariant, 1));
     painter.drawRoundedRect(frame, 4, 4);
-    if (m_times.isEmpty())
-        return;
 
     const QRectF area = frame.adjusted(2, 3, -2, -3);
+    const auto height = [&](double value) {
+        return area.bottom() - area.height() * std::clamp(value / m_maximum, 0.0, 1.0);
+    };
+    for (const Threshold &threshold : std::as_const(m_thresholds)) {
+        painter.setPen(QPen(threshold.color, 1, Qt::DashLine));
+        const double y = height(threshold.value);
+        painter.drawLine(QPointF(area.left(), y), QPointF(area.right(), y));
+    }
+    if (m_times.isEmpty())
+        return;
     const qint64 end = m_times.constLast();
     QPainterPath path;
     // A path that holds only a starting point still reports itself as empty.
     bool started = false;
     for (qsizetype i = 0; i < std::min(m_values.size(), m_times.size()); ++i) {
         const double x = area.right() - area.width() * (end - m_times[i]) / (kHistory * kIntervalMs);
-        const double y = area.bottom() - area.height() * std::clamp(m_values[i] / 100.0, 0.0, 1.0);
+        const double y = height(m_values[i]);
         if (x < area.left())
             continue;
         // A negative value is a reading that failed.

@@ -64,6 +64,6 @@
     "return-type": "json",
     "restart-interval": 5,
     "exec-on-event": false,
-    "on-click": "~/.local/bin/waybar-menus system popup"
+    "on-click": "~/.local/bin/waybar-menus system temperatures"
   }
 }

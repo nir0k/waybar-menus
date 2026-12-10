@@ -618,43 +618,7 @@
             <source>%1: %2</source>
             <translation>%1: %2</translation>
         </message>
-        <message>
-        <source>Temperatures</source>
-        <translation>Температуры</translation>
-    </message>
-    <message>
-        <source>CPU · last 5 minutes, 0–100 °C</source>
-        <translation>Процессор · 5 минут, 0–100 °C</translation>
-    </message>
-    <message>
-        <source>CPU temperature, last 5 minutes</source>
-        <translation>Температура процессора за 5 минут</translation>
-    </message>
-    <message>
-        <source>GPU · last 5 minutes, 0–100 °C</source>
-        <translation>Видеокарта · 5 минут, 0–100 °C</translation>
-    </message>
-    <message>
-        <source>GPU temperature, last 5 minutes</source>
-        <translation>Температура видеокарты за 5 минут</translation>
-    </message>
-    <message>
-        <source>%1 °C</source>
-        <translation>%1 °C</translation>
-    </message>
-    <message>
-        <source>Junction %1 °C</source>
-        <translation>Горячая точка %1 °C</translation>
-    </message>
-    <message>
-        <source>memory %1 °C</source>
-        <translation>память %1 °C</translation>
-    </message>
-    <message>
-        <source>fan %1 rpm</source>
-        <translation>вентилятор %1 об/мин</translation>
-    </message>
-</context>
+    </context>
     <context>
         <name>sys::Settings</name>
         <message>
@@ -938,4 +902,63 @@
             <translation>Разделы</translation>
         </message>
     </context>
+<context>
+    <name>sys::TemperaturePage</name>
+    <message>
+        <source>Temperatures</source>
+        <translation>Температуры</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Настройки</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>CPU</source>
+        <translation>Процессор</translation>
+    </message>
+    <message>
+        <source>GPU</source>
+        <translation>Видеокарта</translation>
+    </message>
+    <message>
+        <source>CPU temperature, last 5 minutes</source>
+        <translation>Температура процессора за 5 минут</translation>
+    </message>
+    <message>
+        <source>GPU temperature, last 5 minutes</source>
+        <translation>Температура видеокарты за 5 минут</translation>
+    </message>
+    <message>
+        <source>Drives</source>
+        <translation>Накопители</translation>
+    </message>
+    <message>
+        <source>No temperature sensors found</source>
+        <translation>Датчики температуры не найдены</translation>
+    </message>
+    <message>
+        <source>Last 5 minutes, 0–110 °C</source>
+        <translation>За 5 минут, 0–110 °C</translation>
+    </message>
+    <message>
+        <source>%1 °C</source>
+        <translation>%1 °C</translation>
+    </message>
+    <message>
+        <source>Junction %1 °C</source>
+        <translation>Горячая точка %1 °C</translation>
+    </message>
+    <message>
+        <source>memory %1 °C</source>
+        <translation>память %1 °C</translation>
+    </message>
+    <message>
+        <source>fan %1 rpm</source>
+        <translation>вентилятор %1 об/мин</translation>
+    </message>
+</context>
 </TS>

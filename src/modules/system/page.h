@@ -39,21 +39,12 @@ private:
         UsageBar *bar;
     };
 
-    /// Creates a titled card and returns its layout; `summary` receives the label beside the title.
-    QVBoxLayout *card(const QString &title, QLabel *&summary);
     /// Adds the rows of a top list to a card.
     QList<ProcessRow> processList(QVBoxLayout *card, const QString &title);
-    /// Adds the card of the temperatures; none without a sensor.
-    void temperatureCard(QVBoxLayout *layout);
-    /// Brings the temperatures up to date.
-    void refreshTemperatures(const State &state, const QList<qint64> &times, const Preferences &preferences);
     /// Brings every value up to date.
     void refresh();
     /// Updates the disk rows, recreating them when a filesystem appears or goes.
     void refreshDisks();
-    /// Words a value with its severity and returns the colour that goes with it.
-    /// `space` is set for free space, which is alarming when low rather than high.
-    QColor grade(QLabel *label, const QString &text, Severity severity, bool space = false);
 
     ui::Roles m_roles;
     ProcessWatch m_processes;
@@ -63,15 +54,6 @@ private:
     HistoryChart *m_gpuChart = nullptr;
     QLabel *m_vramDetail = nullptr;
     UsageBar *m_vramBar = nullptr;
-    QString m_cpuSensor;
-    GpuSensors m_gpuSensors;
-    QList<DriveSensor> m_drives;
-    QLabel *m_cpuTemperature = nullptr;
-    HistoryChart *m_cpuTemperatureChart = nullptr;
-    QLabel *m_gpuTemperature = nullptr;
-    HistoryChart *m_gpuTemperatureChart = nullptr;
-    QLabel *m_gpuTemperatureDetail = nullptr;
-    QList<QLabel *> m_driveTemperatures;
     QTimer m_timer;
     QLabel *m_cpu = nullptr;
     QLabel *m_memory = nullptr;

@@ -8,14 +8,24 @@
 
 namespace sys {
 
-/// The percentages of the last five minutes as a line.
+/// A level the values are judged against, drawn across the chart.
+struct Threshold {
+    int value = 0;
+    QColor color;
+};
+
+/// The values of the last five minutes as a line.
 class HistoryChart : public QWidget {
     Q_OBJECT
 
 public:
     /// Creates an empty chart.
     HistoryChart(const ui::Roles &roles, QWidget *parent = nullptr);
-    /// Shows the percentages at the sample times.
+    /// Sets the value at the top of the chart; percentages need 100.
+    void setScale(int maximum);
+    /// Draws a dashed line at each level.
+    void setThresholds(const Threshold &warning, const Threshold &critical);
+    /// Shows the values at the sample times.
     void setValues(const QList<qint64> &times, const QList<double> &values);
 
 protected:
@@ -26,6 +36,8 @@ private:
     ui::Roles m_roles;
     QList<qint64> m_times;
     QList<double> m_values;
+    QList<Threshold> m_thresholds;
+    int m_maximum = 100;
 };
 
 /// One upright bar per processor.

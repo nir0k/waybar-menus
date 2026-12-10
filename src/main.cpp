@@ -4,6 +4,8 @@
 #include "modules/audio/settings_section.h"
 #include "modules/system/module.h"
 #include "modules/system/settings_section.h"
+#include "modules/time/module.h"
+#include "modules/time/settings_section.h"
 
 #include <QByteArray>
 #include <QCoreApplication>
@@ -30,7 +32,9 @@ int usage(bool legacy)
     if (!legacy) {
         for (const char *command : {"popup", "temperatures", "status cpu|gpu|memory|disk|temperature", "export-bar-icons"})
             out << lead << "waybar-menus system " << command << '\n';
-        out << lead << "waybar-menus settings [general|audio|system]\n";
+        for (const char *command : {"calendar", "status local|second"})
+            out << lead << "waybar-menus time " << command << '\n';
+        out << lead << "waybar-menus settings [general|audio|system|time]\n";
     }
     return 2;
 }
@@ -56,13 +60,14 @@ int main(int argc, char **argv)
         audio::migrateLegacySettings();
         const QList<ui::SettingsTab> tabs{
             {"general", [] { return QCoreApplication::translate("ui::General", "General"); }, ui::addGeneralSettings},
-            audio::settingsTab(), sys::settingsTab()};
+            audio::settingsTab(), sys::settingsTab(), clk::settingsTab()};
         const QByteArray tab = argc > 2 ? argv[2] : "";
         const int status = ui::runSettings(argc, argv, tab, tabs);
         return status == 2 ? usage(legacy) : status;
     }
-    if (module != "audio" && module != "system")
+    if (module != "audio" && module != "system" && module != "time")
         return usage(legacy);
-    const int status = module == "audio" ? audio::run(argc, argv, command, argument) : sys::run(argc, argv, command, argument);
+    const auto run = module == "audio" ? audio::run : module == "time" ? clk::run : sys::run;
+    const int status = run(argc, argv, command, argument);
     return status == 2 ? usage(legacy) : status;
 }

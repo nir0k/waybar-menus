@@ -148,6 +148,9 @@ QFrame[dim="true"] QPushButton, QFrame[dim="true"] QComboBox { background: trans
 QFrame[dim="true"] QPushButton:focus, QFrame[dim="true"] QComboBox:focus { border-color: %primary; }
 QFrame[dim="true"] QToolButton[mute] { background: transparent; border-color: %outlineVariant; }
 QFrame[dim="true"] QToolButton[mute]:focus { border-color: %onSurface; }
+QLineEdit { background: %surface; color: %onSurface; border: 1px solid %outline; border-radius: 6px; padding: 4px 8px; }
+QLineEdit:focus { border-color: %primary; }
+QAbstractItemView#completions { background: %background; color: %onSurface; border: 1px solid %outline; selection-background-color: %container; selection-color: %onSurface; outline: none; }
 QCheckBox { spacing: 6px; }
 QCheckBox::indicator { width: 12px; height: 12px; border: 2px solid %outline; border-radius: 4px; background: %surface; }
 QCheckBox::indicator:checked { border-color: %primary; background: %primary; }

@@ -1,6 +1,6 @@
 # waybar-menus
 
-Menus for [Waybar](https://github.com/Alexays/Waybar) on [Sway](https://swaywm.org/), each a module of one program, `waybar-menus`. There are two modules. `system` shows processor load, memory and disk space in the bar and opens a popup with their history, the heaviest processes and every partition. `audio` is two bar modules for the speaker and the microphone, media key commands and a small popup with levels, device selection and per-application volume. It is written in C++20 with Qt 6 Widgets, layer-shell-qt and pulseaudio-qt, and its interface is available in English and Russian.
+Menus for [Waybar](https://github.com/Alexays/Waybar) on [Sway](https://swaywm.org/), each a module of one program, `waybar-menus`. There are three modules. `time` is the local clock and a second one for another time zone, with a popup of time zones, a month calendar and holidays. `system` shows processor load, memory and disk space in the bar and opens a popup with their history, the heaviest processes and every partition. `audio` is two bar modules for the speaker and the microphone, media key commands and a small popup with levels, device selection and per-application volume. It is written in C++20 with Qt 6 Widgets, layer-shell-qt, pulseaudio-qt and KHolidays, and its interface is available in English and Russian.
 
 The project was called `waybar-audio-control` until version 0.3.0; see [Upgrading from audio-control](#upgrading-from-audio-control).
 
@@ -13,6 +13,13 @@ The project was called `waybar-audio-control` until version 0.3.0; see [Upgradin
 ![Sound settings window](docs/screenshots/sound-settings.png)
 
 ![Volume notification](docs/screenshots/notification.png)
+
+## Time module
+
+- Two bar modules: the local date and time, and a second clock such as `MSK 15:05`. The second one is empty, which hides it, until a time zone is chosen or while it is switched off. Both follow suspend, daylight saving and a changed system time zone.
+- A click on either opens one popup: the current time and date, the chosen time zones with their difference from yours, and a month calendar. The arrows, the wheel over the calendar and Page Up and Page Down change the month; "Today" or Home returns. It closes like the audio popup.
+- The settings choose the date format of the bar, 12 or 24 hours, the second zone and its label, further zones for the popup, the first day of the week and week numbers.
+- Holidays come from [KHolidays](https://invent.kde.org/frameworks/kholidays). Any number of its regional calendars can be added; days off are red and have a dot, the names are listed under the month and shown in a tooltip, in the language of the calendar. Observances that are working days can be marked too. Working days moved by a government decree may be missing. Events of personal calendars are not shown.
 
 ## System module
 
@@ -43,10 +50,10 @@ The project was called `waybar-audio-control` until version 0.3.0; see [Upgradin
 
 Tested on Fedora 44 with Sway 1.11, Waybar 0.15 and PipeWire with `pipewire-pulse` and WirePlumber. Other distributions, compositors and sound servers have not been tested.
 
-To build you need a C++20 compiler, CMake 3.28 or newer, Ninja, Qt 6.8 or newer (Base, Svg, Tools), layer-shell-qt 6, pulseaudio-qt 1.6 or newer, libpulse and libcanberra. On Fedora:
+To build you need a C++20 compiler, CMake 3.28 or newer, Ninja, Qt 6.8 or newer (Base, Svg, Tools), layer-shell-qt 6, pulseaudio-qt 1.6 or newer, KHolidays 6, libpulse and libcanberra. On Fedora:
 
 ```sh
-sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtsvg-devel qt6-qttools-devel qt6-linguist layer-shell-qt-devel pulseaudio-qt-qt6-devel pulseaudio-libs-devel libcanberra-devel
+sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtsvg-devel qt6-qttools-devel qt6-linguist layer-shell-qt-devel pulseaudio-qt-qt6-devel kf6-kholidays-devel pulseaudio-libs-devel libcanberra-devel
 ```
 
 At run time:
@@ -61,7 +68,7 @@ At run time:
 The [releases page](https://github.com/nir0k/waybar-menus/releases) has a package built for Fedora 44 on x86_64. It is not signed and does not update by itself.
 
 ```sh
-sudo dnf install https://github.com/nir0k/waybar-menus/releases/download/v0.7.0/waybar-menus-0.7.0-1.fc44.x86_64.rpm
+sudo dnf install https://github.com/nir0k/waybar-menus/releases/download/v0.8.0/waybar-menus-0.8.0-1.fc44.x86_64.rpm
 ```
 
 The package installs into `/usr`, while the examples and commands below assume a source build in `~/.local`. With the package, replace `~/.local/bin/waybar-menus` with `waybar-menus` and take the examples and the Bluetooth script from `/usr/share/waybar-menus/`. Bar icons are written to `~/.local/share/waybar-menus/bar-icons/`. Remove it with `sudo dnf remove waybar-menus`.
@@ -109,7 +116,7 @@ The installer does not change your configuration. Back up your files, then merge
 
 ### Waybar
 
-Add the modules from [`examples/waybar.jsonc`](examples/waybar.jsonc) to `~/.config/waybar/config`, put `"group/audio"` and `"group/system"` into `modules-left`, `modules-center` or `modules-right`, and append [`examples/waybar.css`](examples/waybar.css) to `~/.config/waybar/style.css`. Then restart Waybar.
+Add the modules from [`examples/waybar.jsonc`](examples/waybar.jsonc) to `~/.config/waybar/config`, put `"group/audio"`, `"group/system"`, `"custom/system-temperature"`, `"custom/time-local"` and `"custom/time-second"` into `modules-left`, `modules-center` or `modules-right`, and append [`examples/waybar.css`](examples/waybar.css) to `~/.config/waybar/style.css`. Then restart Waybar.
 
 ### Sway
 
@@ -162,7 +169,9 @@ waybar-menus system temperatures         open the temperature popup, or close th
 waybar-menus system status cpu|gpu|memory|disk|temperature
                                          print Waybar JSON every 2 seconds
 waybar-menus system export-bar-icons     write its built-in bar icons as SVG files
-waybar-menus settings [general|audio|system]
+waybar-menus time calendar               open the calendar popup, or close the open one
+waybar-menus time status local|second    print Waybar JSON and follow the clock
+waybar-menus settings [general|audio|system|time]
                                          open the settings window on a tab,
                                          or switch the open one to it
 ```
@@ -171,7 +180,7 @@ The name `audio-control` is a link to the same program and takes the commands wi
 
 ## Configuration
 
-Preferences are edited in one settings window and stored in `~/.config/waybar-menus/settings.ini`. The window has a "General" tab shared by all modules and one tab per module: "Sound" and "CPU, memory, disk". The gear in a popup closes the popup and opens the window on the tab of that module. Changes apply at once. It is a normal window with the application id `waybar-menus-settings`, so Sway window rules decide how it is placed; Ctrl+Tab switches tabs. The sound settings window with devices, ports and profiles is a separate window.
+Preferences are edited in one settings window and stored in `~/.config/waybar-menus/settings.ini`. The window has a "General" tab shared by all modules and one tab per module: "Sound", "CPU, memory, disk" and "Time". The gear in a popup closes the popup and opens the window on the tab of that module. Changes apply at once. It is a normal window with the application id `waybar-menus-settings`, so Sway window rules decide how it is placed; Ctrl+Tab switches tabs. The sound settings window with devices, ports and profiles is a separate window.
 
 | Setting | Group and key | Values (default first) |
 | --- | --- | --- |
@@ -193,12 +202,21 @@ Preferences are edited in one settings window and stored in `~/.config/waybar-me
 | Processor thresholds (load) | `system/cpu-warning`, `system/cpu-critical` | `70`, `90` |
 | Memory thresholds (in use) | `system/memory-warning`, `system/memory-critical` | `75`, `90` |
 | Disk thresholds (free space) | `system/disk-warning`, `system/disk-critical` | `20`, `10` |
+| Second clock | `time/second-zone`, `time/second-label` | empty, an IANA id such as `Europe/Moscow`; empty label uses the abbreviation |
+| Second clock in the bar | `time/bar-second` | `true`, `false` |
+| Further time zones in the popup | `time/zones` | empty, IANA ids separated by commas |
+| Date in the bar | `time/date-format` | `month-day`, `day-month`, `weekday`, `numeric` |
+| 12-hour time | `time/hour12` | `false`, `true` |
+| First day of the week | `time/week-start` | `system`, `monday`, `sunday` |
+| Week numbers | `time/week-numbers` | `false`, `true` |
+| Holiday calendars | `time/holiday-regions` | empty, KHolidays codes such as `hu_hu, ru_ru` |
+| Mark observances too | `time/observances` | `false`, `true` |
 
 The popup position also applies to the program's own hint, but not to notifications. Palettes apply to the popups and windows only; a palette with a single variant disables the mode choice.
 
 ### Custom icons
 
-To replace an icon without rebuilding, put an SVG with the same name into `~/.config/waybar-menus/icons/`: `VolumeMuted`, `VolumeLow`, `VolumeMedium`, `VolumeHigh`, `Microphone`, `MicrophoneMuted`, `Cpu`, `GpuCard`, `Memory`, `HardDrive`, `Temperature`, `Settings`, `ChevronDown`, `ChevronRight`, `Close` or `Reset`. `currentColor` in the file is replaced with the colour in use. The popup picks the files up the next time it opens, and the built-in bar icons are regenerated when Waybar restarts. Notification icons are cached until you log out.
+To replace an icon without rebuilding, put an SVG with the same name into `~/.config/waybar-menus/icons/`: `VolumeMuted`, `VolumeLow`, `VolumeMedium`, `VolumeHigh`, `Microphone`, `MicrophoneMuted`, `Cpu`, `GpuCard`, `Memory`, `HardDrive`, `Temperature`, `Settings`, `ChevronDown`, `ChevronLeft`, `ChevronRight`, `Close` or `Reset`. `currentColor` in the file is replaced with the colour in use. The popup picks the files up the next time it opens, and the built-in bar icons are regenerated when Waybar restarts. Notification icons are cached until you log out.
 
 ## Troubleshooting
 

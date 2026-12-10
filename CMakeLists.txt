@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(waybar-menus VERSION 0.7.0 LANGUAGES CXX)
+project(waybar-menus VERSION 0.8.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -10,6 +10,7 @@ include(GNUInstallDirs)
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Svg DBus Network LinguistTools)
 find_package(LayerShellQt 6 REQUIRED)
 find_package(KF6PulseAudioQt 1.6 REQUIRED)
+find_package(KF6Holidays 6 REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(CANBERRA REQUIRED IMPORTED_TARGET libcanberra)
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
@@ -69,11 +70,24 @@ add_library(system-stats STATIC src/modules/system/stats.cpp src/modules/system/
 target_include_directories(system-stats PUBLIC src)
 target_link_libraries(system-stats PUBLIC Qt6::Core)
 
-qt_add_executable(waybar-menus src/main.cpp ${CORE_SOURCES} ${AUDIO_SOURCES} ${SYSTEM_SOURCES})
-target_compile_options(waybar-menus PRIVATE -Wall -Wextra -Wpedantic)
-target_link_libraries(waybar-menus PRIVATE audio-volume system-stats Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Network LayerShellQt::Interface KF6::PulseAudioQt PkgConfig::CANBERRA PkgConfig::PULSE)
+set(TIME_SOURCES
+    src/modules/time/bar.cpp
+    src/modules/time/calendar_grid.cpp
+    src/modules/time/module.cpp
+    src/modules/time/page.cpp
+    src/modules/time/preferences.cpp
+    src/modules/time/settings_section.cpp
+)
+# Calendar arithmetic and holidays, testable without a session.
+add_library(time-core STATIC src/modules/time/calendar.cpp src/modules/time/holidays.cpp)
+target_include_directories(time-core PUBLIC src)
+target_link_libraries(time-core PUBLIC Qt6::Core PRIVATE KF6::Holidays)
 
-set(AUDIO_ICONS VolumeMuted VolumeLow VolumeMedium VolumeHigh Microphone MicrophoneMuted Settings ChevronDown ChevronRight Close Reset Cpu Memory HardDrive GpuCard Temperature)
+qt_add_executable(waybar-menus src/main.cpp ${CORE_SOURCES} ${AUDIO_SOURCES} ${SYSTEM_SOURCES} ${TIME_SOURCES})
+target_compile_options(waybar-menus PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(waybar-menus PRIVATE audio-volume system-stats time-core Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Network LayerShellQt::Interface KF6::PulseAudioQt PkgConfig::CANBERRA PkgConfig::PULSE)
+
+set(AUDIO_ICONS VolumeMuted VolumeLow VolumeMedium VolumeHigh Microphone MicrophoneMuted Settings ChevronDown ChevronLeft ChevronRight Close Reset Cpu Memory HardDrive GpuCard Temperature)
 set(AUDIO_ICON_FILES "")
 foreach(name IN LISTS AUDIO_ICONS)
     list(APPEND AUDIO_ICON_FILES icons/${name}.svg)
@@ -89,6 +103,9 @@ add_test(NAME volume COMMAND test_volume)
 qt_add_executable(test_system tests/test_system.cpp)
 target_link_libraries(test_system PRIVATE system-stats Qt6::Test)
 add_test(NAME system COMMAND test_system)
+qt_add_executable(test_time tests/test_time.cpp)
+target_link_libraries(test_time PRIVATE time-core Qt6::Test)
+add_test(NAME time COMMAND test_time)
 qt_add_executable(test_slider tests/test_slider.cpp src/modules/audio/volume_widgets.cpp src/core/widgets.cpp src/core/theme.cpp src/core/icons.cpp src/core/settings.cpp)
 target_link_libraries(test_slider PRIVATE audio-volume Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Test)
 add_test(NAME slider COMMAND test_slider)

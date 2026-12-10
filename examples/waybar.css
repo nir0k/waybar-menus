@@ -85,3 +85,13 @@
   padding-left: 22px;
 }
 #custom-system-temperature.Temperature { background-image: url("../../.local/share/waybar-menus/bar-icons/Temperature.svg"); }
+
+/* The clocks. */
+#custom-time-local,
+#custom-time-second {
+  color: #ebdbb2;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+#custom-time-local { background-color: #504945; }
+#custom-time-second { background-color: #665c54; }

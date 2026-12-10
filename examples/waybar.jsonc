@@ -65,5 +65,23 @@
     "restart-interval": 5,
     "exec-on-event": false,
     "on-click": "~/.local/bin/waybar-menus system temperatures"
+  },
+
+  // The clocks; add "custom/time-local" and "custom/time-second" to a modules list.
+  "custom/time-local": {
+    "exec": "~/.local/bin/waybar-menus time status local",
+    "return-type": "json",
+    "restart-interval": 5,
+    "exec-on-event": false,
+    "tooltip": false,
+    "on-click": "~/.local/bin/waybar-menus time calendar"
+  },
+  "custom/time-second": {
+    "exec": "~/.local/bin/waybar-menus time status second",
+    "return-type": "json",
+    "restart-interval": 5,
+    "exec-on-event": false,
+    "tooltip": false,
+    "on-click": "~/.local/bin/waybar-menus time calendar"
   }
 }

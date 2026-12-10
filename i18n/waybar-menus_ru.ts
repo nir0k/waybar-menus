@@ -359,6 +359,10 @@
     </context>
     <context>
         <name>popup::PopupWindow</name>
+    <message>
+        <source>Calendar</source>
+        <translation>Календарь</translation>
+    </message>
         <message>
             <location filename="../src/modules/audio/module.cpp" line="48" />
             <source>Sound</source>
@@ -959,6 +963,156 @@
     <message>
         <source>fan %1 rpm</source>
         <translation>вентилятор %1 об/мин</translation>
+    </message>
+</context>
+<context>
+    <name>clk::Page</name>
+    <message>
+        <source>Settings</source>
+        <translation>Настройки</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>Previous month</source>
+        <translation>Предыдущий месяц</translation>
+    </message>
+    <message>
+        <source>Next month</source>
+        <translation>Следующий месяц</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>Сегодня</translation>
+    </message>
+    <message>
+        <source>same time</source>
+        <translation>то же время</translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation>%1 ч</translation>
+    </message>
+    <message>
+        <source>tomorrow</source>
+        <translation>завтра</translation>
+    </message>
+    <message>
+        <source>yesterday</source>
+        <translation>вчера</translation>
+    </message>
+    <message>
+        <source>and %1 more</source>
+        <translation>и ещё %1</translation>
+    </message>
+</context>
+<context>
+    <name>clk::Settings</name>
+    <message>
+        <source>Time</source>
+        <translation>Время</translation>
+    </message>
+    <message>
+        <source>Type to search</source>
+        <translation>Начните вводить для поиска</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>Убрать: %1</translation>
+    </message>
+    <message>
+        <source>Clock in the bar</source>
+        <translation>Часы в панели</translation>
+    </message>
+    <message>
+        <source>Date format</source>
+        <translation>Формат даты</translation>
+    </message>
+    <message>
+        <source>Time format</source>
+        <translation>Формат времени</translation>
+    </message>
+    <message>
+        <source>24-hour</source>
+        <translation>24 часа</translation>
+    </message>
+    <message>
+        <source>12-hour</source>
+        <translation>12 часов</translation>
+    </message>
+    <message>
+        <source>Second clock</source>
+        <translation>Вторые часы</translation>
+    </message>
+    <message>
+        <source>Time zone</source>
+        <translation>Часовой пояс</translation>
+    </message>
+    <message>
+        <source>Label</source>
+        <translation>Подпись</translation>
+    </message>
+    <message>
+        <source>Show in the bar</source>
+        <translation>Показывать в панели</translation>
+    </message>
+    <message>
+        <source>More time zones in the popup</source>
+        <translation>Другие часовые пояса в окне</translation>
+    </message>
+    <message>
+        <source>Add a time zone</source>
+        <translation>Добавить часовой пояс</translation>
+    </message>
+    <message>
+        <source>Calendar</source>
+        <translation>Календарь</translation>
+    </message>
+    <message>
+        <source>First day of the week</source>
+        <translation>Первый день недели</translation>
+    </message>
+    <message>
+        <source>As the system</source>
+        <translation>Как в системе</translation>
+    </message>
+    <message>
+        <source>Monday</source>
+        <translation>Понедельник</translation>
+    </message>
+    <message>
+        <source>Sunday</source>
+        <translation>Воскресенье</translation>
+    </message>
+    <message>
+        <source>Week numbers</source>
+        <translation>Номера недель</translation>
+    </message>
+    <message>
+        <source>Holidays</source>
+        <translation>Праздники</translation>
+    </message>
+    <message>
+        <source>Add a holiday calendar</source>
+        <translation>Добавить календарь праздников</translation>
+    </message>
+    <message>
+        <source>Marked days</source>
+        <translation>Отмечаемые дни</translation>
+    </message>
+    <message>
+        <source>Days off only</source>
+        <translation>Только выходные</translation>
+    </message>
+    <message>
+        <source>All holidays and observances</source>
+        <translation>Все праздники и памятные дни</translation>
+    </message>
+    <message>
+        <source>Working days moved by a government decree may be missing.</source>
+        <translation>Переносы рабочих дней по решению властей могут отсутствовать.</translation>
     </message>
 </context>
 </TS>

@@ -20,6 +20,7 @@ struct Preferences {
     bool barGpu = true;
     bool barMemory = true;
     bool barDisk = true;
+    bool barTemperature = true;
     int cpuWarning = 70;
     int cpuCritical = 90;
     int memoryWarning = 75;
@@ -28,6 +29,11 @@ struct Preferences {
     int diskCritical = 10;
     int gpuWarning = 80;
     int gpuCritical = 95;
+    /// Temperature thresholds in degrees Celsius.
+    int cpuTemperatureWarning = 65;
+    int cpuTemperatureCritical = 75;
+    int gpuTemperatureWarning = 75;
+    int gpuTemperatureCritical = 90;
 };
 
 /// Reads the preferences; missing or unusable values fall back to the defaults.

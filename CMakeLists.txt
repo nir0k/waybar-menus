@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(waybar-menus VERSION 0.5.1 LANGUAGES CXX)
+project(waybar-menus VERSION 0.6.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -71,7 +71,7 @@ qt_add_executable(waybar-menus src/main.cpp ${CORE_SOURCES} ${AUDIO_SOURCES} ${S
 target_compile_options(waybar-menus PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(waybar-menus PRIVATE audio-volume system-stats Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Network LayerShellQt::Interface KF6::PulseAudioQt PkgConfig::CANBERRA PkgConfig::PULSE)
 
-set(AUDIO_ICONS VolumeMuted VolumeLow VolumeMedium VolumeHigh Microphone MicrophoneMuted Settings ChevronDown ChevronRight Close Reset Cpu Memory HardDrive GpuCard)
+set(AUDIO_ICONS VolumeMuted VolumeLow VolumeMedium VolumeHigh Microphone MicrophoneMuted Settings ChevronDown ChevronRight Close Reset Cpu Memory HardDrive GpuCard Temperature)
 set(AUDIO_ICON_FILES "")
 foreach(name IN LISTS AUDIO_ICONS)
     list(APPEND AUDIO_ICON_FILES icons/${name}.svg)

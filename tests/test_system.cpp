@@ -76,6 +76,42 @@ private slots:
         QCOMPARE(sys::readNumber(drm.filePath("missing")), -1);
     }
 
+    /// The die temperature wins over the control value, and absent sensors give empty paths.
+    void temperatures()
+    {
+        QTemporaryDir root;
+        const auto write = [&](const QString &name, const QByteArray &content) {
+            QDir(root.path()).mkpath(QFileInfo(name).path());
+            QFile file(root.filePath(name));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write(content);
+        };
+        QCOMPARE(sys::findCpuSensor(root.path()), QString());
+        write("hwmon0/name", "k10temp\n");
+        write("hwmon0/temp1_label", "Tctl\n");
+        write("hwmon0/temp1_input", "48875\n");
+        QCOMPARE(sys::findCpuSensor(root.path()), root.filePath("hwmon0/temp1_input"));
+        write("hwmon0/temp2_label", "Tdie\n");
+        write("hwmon0/temp2_input", "38875\n");
+        QCOMPARE(sys::findCpuSensor(root.path()), root.filePath("hwmon0/temp2_input"));
+        QCOMPARE(sys::readTemperature(sys::findCpuSensor(root.path())), 39);
+        QCOMPARE(sys::readTemperature(QString()), -1);
+
+        write("hwmon1/name", "nvme\n");
+        write("hwmon1/temp1_input", "33850\n");
+        write("hwmon1/device/model", "Some Drive  \n");
+        const auto drives = sys::findDrives(root.path());
+        QCOMPARE(drives.size(), 1);
+        QCOMPARE(drives[0].name, QStringLiteral("Some Drive"));
+
+        write("card/hwmon/hwmon5/temp1_label", "edge\n");
+        write("card/hwmon/hwmon5/fan1_input", "0\n");
+        const auto gpu = sys::findGpuSensors(root.filePath("card"));
+        QCOMPARE(gpu.edge, root.filePath("card/hwmon/hwmon5/temp1_input"));
+        QCOMPARE(gpu.fan, root.filePath("card/hwmon/hwmon5/fan1_input"));
+        QCOMPARE(gpu.junction, QString());
+    }
+
     /// A process name may contain blanks and brackets.
     void process()
     {

@@ -1,5 +1,5 @@
 Name:           waybar-menus
-Version:        0.5.1
+Version:        0.6.0
 Release:        1%{?dist}
 Summary:        Menus for Waybar on Sway: system monitor and sound control
 License:        MIT
@@ -58,6 +58,9 @@ profiles. The commands of audio-control, which it replaces, keep working.
 %{_datadir}/audio-control/
 
 %changelog
+* Thu Dec 10 2026 nir0k <57006970+nir0k@users.noreply.github.com> - 0.6.0-1
+- Add processor, graphics card and drive temperatures to the system module
+
 * Thu Dec 10 2026 nir0k <57006970+nir0k@users.noreply.github.com> - 0.5.1-1
 - Show GPU load after memory in the bar
 - Make the example system block compact and drop its dividers

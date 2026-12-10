@@ -24,7 +24,7 @@
   },
 
   // The system block; add "group/system" to one of modules-left/center/right as well.
-  // Keep this order: the dividers are drawn for it. A hidden or absent item takes no room.
+  // A hidden or absent item takes no room.
   "group/system": {
     "orientation": "horizontal",
     "modules": ["custom/system-cpu", "custom/system-memory", "custom/system-gpu", "custom/system-disk"]
@@ -52,6 +52,15 @@
   },
   "custom/system-disk": {
     "exec": "~/.local/bin/waybar-menus system status disk",
+    "return-type": "json",
+    "restart-interval": 5,
+    "exec-on-event": false,
+    "on-click": "~/.local/bin/waybar-menus system popup"
+  },
+
+  // Processor and graphics card temperatures; add "custom/system-temperature" to a modules list.
+  "custom/system-temperature": {
+    "exec": "~/.local/bin/waybar-menus system status temperature",
     "return-type": "json",
     "restart-interval": 5,
     "exec-on-event": false,

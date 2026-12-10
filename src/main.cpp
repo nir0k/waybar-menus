@@ -28,7 +28,7 @@ int usage(bool legacy)
         lead = "       ";
     }
     if (!legacy) {
-        for (const char *command : {"popup", "status cpu|gpu|memory|disk", "export-bar-icons"})
+        for (const char *command : {"popup", "status cpu|gpu|memory|disk|temperature", "export-bar-icons"})
             out << lead << "waybar-menus system " << command << '\n';
         out << lead << "waybar-menus settings [general|audio|system]\n";
     }

@@ -13,6 +13,8 @@
 #include <QStorageInfo>
 #include <QTimer>
 
+#include <algorithm>
+
 namespace sys {
 namespace {
 
@@ -35,10 +37,64 @@ QJsonObject module(const char32_t *glyph, const QString &icon, int percent, Seve
             {"class", classes}};
 }
 
+/// Marks a temperature by its severity; the bar item carries two of them.
+QString degrees(int value, Severity severity)
+{
+    const QString text = QStringLiteral("%1°C").arg(value);
+    // The critical colours of the example system block, and an amber that differs from its cream text.
+    if (severity == Severity::Critical)
+        return QStringLiteral("<span background=\"#9d0006\" foreground=\"#ffffff\">%1</span>").arg(text);
+    if (severity == Severity::Warning)
+        return QStringLiteral("<span foreground=\"#ffb454\">%1</span>").arg(text);
+    return text;
+}
+
+/// Builds the temperature item: the processor and the graphics card, whichever has a sensor.
+QJsonObject temperature(const Preferences &preferences)
+{
+    const QString gpu = findGpu();
+    // An empty text hides the module.
+    if (!preferences.barTemperature || (findCpuSensor().isEmpty() && (gpu.isEmpty() || findGpuSensors(gpu).edge.isEmpty())))
+        return {{"text", QString()}};
+    const State state = refresh();
+    const Sample sample = state.history.isEmpty() ? Sample{} : state.history.constLast();
+    QStringList values;
+    QStringList tooltip;
+    Severity worst = Severity::Normal;
+    const auto add = [&](int value, int warning, int critical, const QString &line) {
+        if (value < 0)
+            return;
+        const Severity severity = loadSeverity(value, warning, critical);
+        worst = std::max(worst, severity);
+        values.append(degrees(value, severity));
+        tooltip.append(line.arg(value));
+    };
+    add(sample.cpuTemperature, preferences.cpuTemperatureWarning, preferences.cpuTemperatureCritical,
+        QCoreApplication::translate("sys::Bar", "CPU: %1 °C"));
+    add(sample.gpuTemperature, preferences.gpuTemperatureWarning, preferences.gpuTemperatureCritical,
+        QCoreApplication::translate("sys::Bar", "GPU: %1 °C"));
+
+    const bool design = settings::load().barIcons == settings::BarIcons::DesignSystem;
+    const QString value = values.isEmpty() ? QStringLiteral("—") : values.join(QLatin1Char('|'));
+    QJsonArray classes{values.isEmpty()             ? "unavailable"
+                       : worst == Severity::Critical ? "critical"
+                       : worst == Severity::Warning  ? "warning"
+                                                     : "normal"};
+    if (design) {
+        classes.append(QStringLiteral("design"));
+        classes.append(QStringLiteral("Temperature"));
+    }
+    return {{"text", design ? value : QString::fromUcs4(U"\uf2c9") + QLatin1Char(' ') + value},
+            {"tooltip", tooltip.join(QLatin1Char('\n')).toHtmlEscaped()},
+            {"class", classes}};
+}
+
 /// Builds the current object of the resource.
 QJsonObject status(const QByteArray &resource)
 {
     const Preferences preferences = loadPreferences();
+    if (resource == "temperature")
+        return temperature(preferences);
     const QList<QByteArray> shown = barResources(preferences.barCpu, preferences.barGpu, preferences.barMemory,
                                                  preferences.barDisk, !findGpu().isEmpty());
     // An empty text hides the module; the visible ones keep the history complete.
@@ -94,7 +150,8 @@ QJsonObject status(const QByteArray &resource)
 /// Writes the glyphs in the light colour of the system block.
 bool exportBarIcons()
 {
-    return ui::writeBarIcons({QStringLiteral("Cpu"), QStringLiteral("Memory"), QStringLiteral("HardDrive"), QStringLiteral("GpuCard")},
+    return ui::writeBarIcons({QStringLiteral("Cpu"), QStringLiteral("Memory"), QStringLiteral("HardDrive"), QStringLiteral("GpuCard"),
+                              QStringLiteral("Temperature")},
                              QColor(0xeb, 0xdb, 0xb2), {ui::barIconDirectory()});
 }
 

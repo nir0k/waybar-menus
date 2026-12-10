@@ -13,12 +13,12 @@ namespace {
 // Stored names, indexed by the enumerator they describe.
 const QStringList kMetrics{"free", "used"};
 
-/// Reads a percentage; text that is not a number gives the default.
-int percent(const QSettings &file, const char *key, int fallback)
+/// Reads a percentage or a temperature in degrees, both from 0 to 100 or a little above; text that is not a number gives the default.
+int percent(const QSettings &file, const char *key, int fallback, int maximum = 100)
 {
     bool ok = false;
     const int value = file.value(QLatin1String(key), fallback).toInt(&ok);
-    return ok ? std::clamp(value, 0, 100) : fallback;
+    return ok ? std::clamp(value, 0, maximum) : fallback;
 }
 
 }  // namespace
@@ -35,6 +35,7 @@ Preferences loadPreferences()
             file.value("system/bar-gpu", d.barGpu).toBool(),
             file.value("system/bar-memory", d.barMemory).toBool(),
             file.value("system/bar-disk", d.barDisk).toBool(),
+            file.value("system/bar-temperature", d.barTemperature).toBool(),
             percent(file, "system/cpu-warning", d.cpuWarning),
             percent(file, "system/cpu-critical", d.cpuCritical),
             percent(file, "system/memory-warning", d.memoryWarning),
@@ -42,7 +43,11 @@ Preferences loadPreferences()
             percent(file, "system/disk-warning", d.diskWarning),
             percent(file, "system/disk-critical", d.diskCritical),
             percent(file, "system/gpu-warning", d.gpuWarning),
-            percent(file, "system/gpu-critical", d.gpuCritical)};
+            percent(file, "system/gpu-critical", d.gpuCritical),
+            percent(file, "system/cpu-temperature-warning", d.cpuTemperatureWarning, 110),
+            percent(file, "system/cpu-temperature-critical", d.cpuTemperatureCritical, 110),
+            percent(file, "system/gpu-temperature-warning", d.gpuTemperatureWarning, 110),
+            percent(file, "system/gpu-temperature-critical", d.gpuTemperatureCritical, 110)};
 }
 
 /// Writes the preferences.
@@ -64,6 +69,11 @@ void savePreferences(const Preferences &p)
     file.setValue("system/bar-disk", p.barDisk);
     file.setValue("system/gpu-warning", p.gpuWarning);
     file.setValue("system/gpu-critical", p.gpuCritical);
+    file.setValue("system/bar-temperature", p.barTemperature);
+    file.setValue("system/cpu-temperature-warning", p.cpuTemperatureWarning);
+    file.setValue("system/cpu-temperature-critical", p.cpuTemperatureCritical);
+    file.setValue("system/gpu-temperature-warning", p.gpuTemperatureWarning);
+    file.setValue("system/gpu-temperature-critical", p.gpuTemperatureCritical);
 }
 
 }  // namespace sys

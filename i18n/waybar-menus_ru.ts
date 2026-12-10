@@ -475,7 +475,15 @@
             <source>Disk %1 is not mounted</source>
             <translation>Диск %1 не смонтирован</translation>
         </message>
-    </context>
+        <message>
+        <source>CPU: %1 °C</source>
+        <translation>Процессор: %1 °C</translation>
+    </message>
+    <message>
+        <source>GPU: %1 °C</source>
+        <translation>Видеокарта: %1 °C</translation>
+    </message>
+</context>
     <context>
         <name>sys::Page</name>
         <message>
@@ -610,7 +618,43 @@
             <source>%1: %2</source>
             <translation>%1: %2</translation>
         </message>
-    </context>
+        <message>
+        <source>Temperatures</source>
+        <translation>Температуры</translation>
+    </message>
+    <message>
+        <source>CPU · last 5 minutes, 0–100 °C</source>
+        <translation>Процессор · 5 минут, 0–100 °C</translation>
+    </message>
+    <message>
+        <source>CPU temperature, last 5 minutes</source>
+        <translation>Температура процессора за 5 минут</translation>
+    </message>
+    <message>
+        <source>GPU · last 5 minutes, 0–100 °C</source>
+        <translation>Видеокарта · 5 минут, 0–100 °C</translation>
+    </message>
+    <message>
+        <source>GPU temperature, last 5 minutes</source>
+        <translation>Температура видеокарты за 5 минут</translation>
+    </message>
+    <message>
+        <source>%1 °C</source>
+        <translation>%1 °C</translation>
+    </message>
+    <message>
+        <source>Junction %1 °C</source>
+        <translation>Горячая точка %1 °C</translation>
+    </message>
+    <message>
+        <source>memory %1 °C</source>
+        <translation>память %1 °C</translation>
+    </message>
+    <message>
+        <source>fan %1 rpm</source>
+        <translation>вентилятор %1 об/мин</translation>
+    </message>
+</context>
     <context>
         <name>sys::Settings</name>
         <message>
@@ -764,7 +808,35 @@
             <source>CPU, memory, disk</source>
             <translation>Процессор, память, диски</translation>
         </message>
-    </context>
+        <message>
+        <source>Temperature</source>
+        <translation>Температура</translation>
+    </message>
+    <message>
+        <source>CPU temperature</source>
+        <translation>Температура процессора</translation>
+    </message>
+    <message>
+        <source>CPU temperature warning</source>
+        <translation>Предупреждение о температуре процессора</translation>
+    </message>
+    <message>
+        <source>CPU temperature critical</source>
+        <translation>Критическая температура процессора</translation>
+    </message>
+    <message>
+        <source>GPU temperature</source>
+        <translation>Температура видеокарты</translation>
+    </message>
+    <message>
+        <source>GPU temperature warning</source>
+        <translation>Предупреждение о температуре видеокарты</translation>
+    </message>
+    <message>
+        <source>GPU temperature critical</source>
+        <translation>Критическая температура видеокарты</translation>
+    </message>
+</context>
     <context>
         <name>ui::General</name>
         <message>

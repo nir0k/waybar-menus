@@ -46,9 +46,14 @@ void addLabel(QGridLayout *grid, int row, int column, const QString &value)
 void barSection(ui::SettingsForm &view, const Preferences &stored, bool hasGpu)
 {
     QVBoxLayout *section = view.addSection(QCoreApplication::translate("sys::Settings", "Show in the bar"));
-    auto *line = new QHBoxLayout;
-    line->setSpacing(ui::rem(1));
-    section->addLayout(line);
+    // Three to a row, so translated names are not cut off.
+    auto *grid = new QGridLayout;
+    grid->setHorizontalSpacing(ui::rem(1));
+    section->addLayout(grid);
+    auto place = [grid, count = 0](QCheckBox *box) mutable {
+        grid->addWidget(box, count / 3, count % 3);
+        ++count;
+    };
     const QList<QByteArray> visible =
         barResources(stored.barCpu, stored.barGpu, stored.barMemory, stored.barDisk, hasGpu);
     const auto toggle = [&](const QByteArray &resource, const QString &name, bool Preferences::*field) {
@@ -57,7 +62,7 @@ void barSection(ui::SettingsForm &view, const Preferences &stored, bool hasGpu)
         box->setChecked(visible.contains(resource));
         // The last one stays, because the popup opens from the bar.
         box->setEnabled(!box->isChecked() || visible.size() > 1);
-        line->addWidget(box);
+        place(box);
         QObject::connect(box, &QCheckBox::clicked, &view, [&view, field](bool checked) {
             Preferences preferences = loadPreferences();
             preferences.*field = checked;
@@ -70,7 +75,21 @@ void barSection(ui::SettingsForm &view, const Preferences &stored, bool hasGpu)
     if (hasGpu)
         toggle("gpu", QCoreApplication::translate("sys::Settings", "GPU"), &Preferences::barGpu);
     toggle("disk", QCoreApplication::translate("sys::Settings", "Disk"), &Preferences::barDisk);
-    line->addStretch(1);
+    // The temperatures are a block of their own, so the popup does not depend on them.
+    const QString gpu = findGpu();
+    if (!findCpuSensor().isEmpty() || (!gpu.isEmpty() && !findGpuSensors(gpu).edge.isEmpty())) {
+        const QString name = QCoreApplication::translate("sys::Settings", "Temperature");
+        auto *box = new QCheckBox(name, section->parentWidget());
+        box->setAccessibleName(name);
+        box->setChecked(stored.barTemperature);
+        place(box);
+        QObject::connect(box, &QCheckBox::clicked, &view, [&view](bool checked) {
+            Preferences preferences = loadPreferences();
+            preferences.barTemperature = checked;
+            savePreferences(preferences);
+            emit view.preferencesChanged();
+        });
+    }
     if (visible.size() == 1)
         view.addNote(section, QCoreApplication::translate("sys::Settings", "One item stays: the popup opens from it."));
 }
@@ -115,12 +134,13 @@ void build(ui::SettingsForm &view)
     addLabel(grid, 0, 1, QCoreApplication::translate("sys::Settings", "Warning"));
     addLabel(grid, 0, 2, QCoreApplication::translate("sys::Settings", "Critical"));
 
-    // Offers steps of five and keeps a hand-written value selectable.
+    // Offers steps of five up to the maximum and keeps a hand-written value selectable.
     // The other threshold of the pair follows when the choice would pass it.
     const auto threshold = [&view, grid](int row, int column, const QString &name, int current, int Preferences::*field,
-                                         int Preferences::*partner, bool partnerAbove) {
+                                         int Preferences::*partner, bool partnerAbove, const QString &unit = QStringLiteral("%"),
+                                         int maximum = 95) {
         QList<int> values;
-        for (int value = 5; value <= 95; value += 5)
+        for (int value = 5; value <= maximum; value += 5)
             values.append(value);
         if (!values.contains(current)) {
             values.append(current);
@@ -128,7 +148,7 @@ void build(ui::SettingsForm &view)
         }
         QStringList items;
         for (const int value : std::as_const(values))
-            items.append(QStringLiteral("%1%").arg(value));
+            items.append(QStringLiteral("%1%2").arg(value).arg(unit));
         addCell(view, grid, row, column, name, items, static_cast<int>(values.indexOf(current)),
                 [values, field, partner, partnerAbove](Preferences &p, int i) {
                     p.*field = values.value(i);
@@ -157,6 +177,21 @@ void build(ui::SettingsForm &view)
               &Preferences::diskCritical, false);
     threshold(4, 2, QCoreApplication::translate("sys::Settings", "Disk critical"), stored.diskCritical, &Preferences::diskCritical,
               &Preferences::diskWarning, true);
+    const QString celsius = QStringLiteral(" °C");
+    if (!findCpuSensor().isEmpty()) {
+        addLabel(grid, 5, 0, QCoreApplication::translate("sys::Settings", "CPU temperature"));
+        threshold(5, 1, QCoreApplication::translate("sys::Settings", "CPU temperature warning"), stored.cpuTemperatureWarning,
+                  &Preferences::cpuTemperatureWarning, &Preferences::cpuTemperatureCritical, true, celsius, 105);
+        threshold(5, 2, QCoreApplication::translate("sys::Settings", "CPU temperature critical"), stored.cpuTemperatureCritical,
+                  &Preferences::cpuTemperatureCritical, &Preferences::cpuTemperatureWarning, false, celsius, 105);
+    }
+    if (hasGpu && !findGpuSensors(findGpu()).edge.isEmpty()) {
+        addLabel(grid, 6, 0, QCoreApplication::translate("sys::Settings", "GPU temperature"));
+        threshold(6, 1, QCoreApplication::translate("sys::Settings", "GPU temperature warning"), stored.gpuTemperatureWarning,
+                  &Preferences::gpuTemperatureWarning, &Preferences::gpuTemperatureCritical, true, celsius, 105);
+        threshold(6, 2, QCoreApplication::translate("sys::Settings", "GPU temperature critical"), stored.gpuTemperatureCritical,
+                  &Preferences::gpuTemperatureCritical, &Preferences::gpuTemperatureWarning, false, celsius, 105);
+    }
 }
 
 }  // namespace

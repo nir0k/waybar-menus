@@ -105,6 +105,8 @@ Page::Page(const ui::Roles &roles, QWidget *parent) : popup::Page(parent), m_rol
         columns->addWidget(gpu->parentWidget(), 1);
     }
 
+    temperatureCard(layout);
+
     QVBoxLayout *disks = card(tr("Disks"), m_diskSummary);
     m_disks = new QVBoxLayout;
     m_disks->setSpacing(ui::rem(0.4));
@@ -116,6 +118,95 @@ Page::Page(const ui::Roles &roles, QWidget *parent) : popup::Page(parent), m_rol
     refresh();
     // The first reading has nothing to compare processor times with.
     QTimer::singleShot(500, this, &Page::refresh);
+}
+
+/// Lays out the processor and the card side by side and the drives below.
+void Page::temperatureCard(QVBoxLayout *layout)
+{
+    m_cpuSensor = findCpuSensor();
+    if (!m_gpuPath.isEmpty())
+        m_gpuSensors = findGpuSensors(m_gpuPath);
+    m_drives = findDrives();
+    if (m_cpuSensor.isEmpty() && m_gpuSensors.edge.isEmpty() && m_drives.isEmpty())
+        return;
+
+    QLabel *summary = nullptr;
+    QVBoxLayout *section = card(tr("Temperatures"), summary);
+    auto *columns = new QHBoxLayout;
+    columns->setSpacing(ui::rem(1.2));
+    section->addLayout(columns);
+    const auto column = [&](const QString &name, const QString &description, QLabel *&value, HistoryChart *&chart) {
+        auto *box = new QVBoxLayout;
+        box->setSpacing(ui::rem(0.25));
+        auto *line = new QHBoxLayout;
+        line->addWidget(muted(name, section->parentWidget()), 1);
+        value = new QLabel(section->parentWidget());
+        line->addWidget(value);
+        box->addLayout(line);
+        chart = new HistoryChart(m_roles, section->parentWidget());
+        chart->setAccessibleName(description);
+        box->addWidget(chart);
+        columns->addLayout(box, 1);
+        return box;
+    };
+    if (!m_cpuSensor.isEmpty()) {
+        column(tr("CPU · last 5 minutes, 0–100 °C"), tr("CPU temperature, last 5 minutes"), m_cpuTemperature,
+               m_cpuTemperatureChart)
+            ->addStretch(1);
+    }
+    if (!m_gpuSensors.edge.isEmpty()) {
+        QVBoxLayout *box = column(tr("GPU · last 5 minutes, 0–100 °C"), tr("GPU temperature, last 5 minutes"),
+                                  m_gpuTemperature, m_gpuTemperatureChart);
+        m_gpuTemperatureDetail = muted(QString(), section->parentWidget());
+        m_gpuTemperatureDetail->setWordWrap(true);
+        box->addWidget(m_gpuTemperatureDetail);
+    }
+    for (const DriveSensor &drive : std::as_const(m_drives)) {
+        auto *line = new QHBoxLayout;
+        auto *name = new ui::ElidedLabel(section->parentWidget());
+        name->setFullText(drive.name);
+        auto *value = new QLabel(section->parentWidget());
+        line->addWidget(name, 1);
+        line->addWidget(value);
+        section->addLayout(line);
+        m_driveTemperatures.append(value);
+    }
+    layout->addWidget(section->parentWidget());
+}
+
+/// Reads the current values; the graphs come from the shared history.
+void Page::refreshTemperatures(const State &state, const QList<qint64> &times, const Preferences &preferences)
+{
+    const auto show = [&](QLabel *label, HistoryChart *chart, int Sample::*field, int warning, int critical) {
+        const int value = state.history.isEmpty() ? -1 : state.history.constLast().*field;
+        grade(label, value < 0 ? QStringLiteral("—") : tr("%1 °C").arg(value), loadSeverity(value, warning, critical));
+        QList<double> values;
+        for (const Sample &sample : state.history)
+            values.append(sample.*field);
+        chart->setValues(times, values);
+    };
+    if (m_cpuTemperature)
+        show(m_cpuTemperature, m_cpuTemperatureChart, &Sample::cpuTemperature, preferences.cpuTemperatureWarning,
+             preferences.cpuTemperatureCritical);
+    if (m_gpuTemperature) {
+        show(m_gpuTemperature, m_gpuTemperatureChart, &Sample::gpuTemperature, preferences.gpuTemperatureWarning,
+             preferences.gpuTemperatureCritical);
+        QStringList parts;
+        const int junction = readTemperature(m_gpuSensors.junction);
+        if (junction >= 0)
+            parts.append(tr("Junction %1 °C").arg(junction));
+        const int memory = readTemperature(m_gpuSensors.memory);
+        if (memory >= 0)
+            parts.append(tr("memory %1 °C").arg(memory));
+        const qint64 fan = m_gpuSensors.fan.isEmpty() ? -1 : readNumber(m_gpuSensors.fan);
+        if (fan >= 0)
+            parts.append(tr("fan %1 rpm").arg(fan));
+        m_gpuTemperatureDetail->setText(parts.join(QStringLiteral(" · ")));
+    }
+    for (qsizetype i = 0; i < m_drives.size(); ++i) {
+        const int value = readTemperature(m_drives[i].path);
+        m_driveTemperatures[i]->setText(value < 0 ? QStringLiteral("—") : tr("%1 °C").arg(value));
+    }
 }
 
 /// Creates a card with its title row.
@@ -213,6 +304,7 @@ void Page::refresh()
             m_vramBar->setValues(static_cast<int>(100 * taken / total), m_roles.primary);
     }
 
+    refreshTemperatures(state, times, preferences);
     refreshDisks();
     const Top top = m_processes.sample(kTopCount);
     const auto fill = [](const QList<ProcessRow> &rows, const QList<Consumer> &list, auto format) {

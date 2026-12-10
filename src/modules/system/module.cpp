@@ -50,7 +50,7 @@ int run(int argc, char **argv, const QByteArray &command, const QByteArray &argu
 
     if (command == "export-bar-icons")
         return exportBarIcons() ? 0 : 1;
-    if (command == "status" && (argument == "cpu" || argument == "gpu" || argument == "memory" || argument == "disk"))
+    if (command == "status" && (argument == "cpu" || argument == "gpu" || argument == "memory" || argument == "disk" || argument == "temperature"))
         return followStatus(argument);
     return 2;
 }

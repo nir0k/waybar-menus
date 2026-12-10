@@ -68,3 +68,20 @@
 #custom-system-gpu.GpuCard { background-image: url("../../.local/share/waybar-menus/bar-icons/GpuCard.svg"); }
 #custom-system-memory.Memory { background-image: url("../../.local/share/waybar-menus/bar-icons/Memory.svg"); }
 #custom-system-disk.HardDrive { background-image: url("../../.local/share/waybar-menus/bar-icons/HardDrive.svg"); }
+
+/* The temperatures. The program marks a warning or critical value inside the text. */
+#custom-system-temperature {
+  background-color: #3c5a78;
+  color: #ebdbb2;
+  font-family: "FiraCode Nerd Font", "Symbols Nerd Font Mono", monospace;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+/* Only for the "Built-in" bar icons setting. */
+#custom-system-temperature.design {
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+  background-position: 3px center;
+  padding-left: 22px;
+}
+#custom-system-temperature.Temperature { background-image: url("../../.local/share/waybar-menus/bar-icons/Temperature.svg"); }

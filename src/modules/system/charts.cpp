@@ -42,6 +42,11 @@ void HistoryChart::paintEvent(QPaintEvent *)
         const double y = area.bottom() - area.height() * std::clamp(m_values[i] / 100.0, 0.0, 1.0);
         if (x < area.left())
             continue;
+        // A negative value is a reading that failed.
+        if (m_values[i] < 0) {
+            started = false;
+            continue;
+        }
         if (!started || m_times[i] - m_times[i - 1] > 3 * kIntervalMs)
             path.moveTo(x, y);
         else

@@ -45,7 +45,7 @@ QJsonObject status(const QByteArray &resource)
     const qsizetype place = shown.indexOf(resource);
     if (place < 0)
         return {{"text", QString()}};
-    // Marks every module but the first, so the style sheet draws dividers only between them.
+    // Marks every module but the first, so a style sheet can tell the first one from the rest.
     const auto divided = [place](QJsonObject object) {
         if (place > 0) {
             QJsonArray classes = object.value(QStringLiteral("class")).toArray();

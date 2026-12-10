@@ -50,7 +50,7 @@ private slots:
     /// Hidden or absent items leave the bar; one always stays.
     void bar()
     {
-        QCOMPARE(sys::barResources(true, true, true, true, true), (QList<QByteArray>{"cpu", "gpu", "memory", "disk"}));
+        QCOMPARE(sys::barResources(true, true, true, true, true), (QList<QByteArray>{"cpu", "memory", "gpu", "disk"}));
         QCOMPARE(sys::barResources(false, true, false, true, false), (QList<QByteArray>{"disk"}));
         QCOMPARE(sys::barResources(false, true, false, false, false), (QList<QByteArray>{"cpu"}));
     }

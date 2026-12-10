@@ -30,10 +30,10 @@ QList<QByteArray> barResources(bool cpu, bool gpu, bool memory, bool disk, bool 
     QList<QByteArray> result;
     if (cpu)
         result.append("cpu");
-    if (gpu && gpuPresent)
-        result.append("gpu");
     if (memory)
         result.append("memory");
+    if (gpu && gpuPresent)
+        result.append("gpu");
     if (disk)
         result.append("disk");
     if (result.isEmpty())

@@ -27,7 +27,7 @@
   // Keep this order: the dividers are drawn for it. A hidden or absent item takes no room.
   "group/system": {
     "orientation": "horizontal",
-    "modules": ["custom/system-cpu", "custom/system-gpu", "custom/system-memory", "custom/system-disk"]
+    "modules": ["custom/system-cpu", "custom/system-memory", "custom/system-gpu", "custom/system-disk"]
   },
   "custom/system-cpu": {
     "exec": "~/.local/bin/waybar-menus system status cpu",

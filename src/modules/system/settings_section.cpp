@@ -66,9 +66,9 @@ void barSection(ui::SettingsForm &view, const Preferences &stored, bool hasGpu)
         });
     };
     toggle("cpu", QCoreApplication::translate("sys::Settings", "CPU"), &Preferences::barCpu);
+    toggle("memory", QCoreApplication::translate("sys::Settings", "Memory"), &Preferences::barMemory);
     if (hasGpu)
         toggle("gpu", QCoreApplication::translate("sys::Settings", "GPU"), &Preferences::barGpu);
-    toggle("memory", QCoreApplication::translate("sys::Settings", "Memory"), &Preferences::barMemory);
     toggle("disk", QCoreApplication::translate("sys::Settings", "Disk"), &Preferences::barDisk);
     line->addStretch(1);
     if (visible.size() == 1)

@@ -41,16 +41,8 @@
   background-color: #2e7a78;
   color: #ebdbb2;
   font-family: "FiraCode Nerd Font", "Symbols Nerd Font Mono", monospace;
-  padding-left: 6px;
-  padding-right: 6px;
-}
-/* A short divider before every item but the first visible one. */
-#custom-system-cpu.joined,
-#custom-system-gpu.joined,
-#custom-system-memory.joined,
-#custom-system-disk.joined {
-  border-left: 1px solid;
-  border-image: linear-gradient(transparent 25%, rgba(235, 219, 178, 0.6) 25%, rgba(235, 219, 178, 0.6) 75%, transparent 75%) 0 0 0 1 / 0 0 0 1px;
+  padding-left: 3px;
+  padding-right: 3px;
 }
 /* A critical value gets its own background, because red text is unreadable on this one. */
 #custom-system-cpu.warning,
@@ -69,8 +61,8 @@
 #custom-system-disk.design {
   background-repeat: no-repeat;
   background-size: 16px 16px;
-  background-position: 6px center;
-  padding-left: 26px;
+  background-position: 3px center;
+  padding-left: 22px;
 }
 #custom-system-cpu.Cpu { background-image: url("../../.local/share/waybar-menus/bar-icons/Cpu.svg"); }
 #custom-system-gpu.GpuCard { background-image: url("../../.local/share/waybar-menus/bar-icons/GpuCard.svg"); }

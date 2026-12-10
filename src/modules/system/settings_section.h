@@ -1,10 +1,10 @@
 #pragma once
 
-#include "core/settings_view.h"
+#include "core/settings_window.h"
 
 namespace sys {
 
-/// Adds the system section to the settings page of the popup.
-void addSettingsSection(popup::SettingsView &view);
+/// Returns the "CPU, memory, disk" tab of the settings window.
+ui::SettingsTab settingsTab();
 
 }  // namespace sys

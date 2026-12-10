@@ -31,12 +31,18 @@ Preferences loadPreferences()
     return {file.value("system/disk-mount", d.diskMount).toString(),
             settings::readEnum<DiskMetric>(file, "system/disk-metric", kMetrics),
             file.value("system/show-boot", d.showBoot).toBool(),
+            file.value("system/bar-cpu", d.barCpu).toBool(),
+            file.value("system/bar-gpu", d.barGpu).toBool(),
+            file.value("system/bar-memory", d.barMemory).toBool(),
+            file.value("system/bar-disk", d.barDisk).toBool(),
             percent(file, "system/cpu-warning", d.cpuWarning),
             percent(file, "system/cpu-critical", d.cpuCritical),
             percent(file, "system/memory-warning", d.memoryWarning),
             percent(file, "system/memory-critical", d.memoryCritical),
             percent(file, "system/disk-warning", d.diskWarning),
-            percent(file, "system/disk-critical", d.diskCritical)};
+            percent(file, "system/disk-critical", d.diskCritical),
+            percent(file, "system/gpu-warning", d.gpuWarning),
+            percent(file, "system/gpu-critical", d.gpuCritical)};
 }
 
 /// Writes the preferences.
@@ -52,6 +58,12 @@ void savePreferences(const Preferences &p)
     file.setValue("system/memory-critical", p.memoryCritical);
     file.setValue("system/disk-warning", p.diskWarning);
     file.setValue("system/disk-critical", p.diskCritical);
+    file.setValue("system/bar-cpu", p.barCpu);
+    file.setValue("system/bar-gpu", p.barGpu);
+    file.setValue("system/bar-memory", p.barMemory);
+    file.setValue("system/bar-disk", p.barDisk);
+    file.setValue("system/gpu-warning", p.gpuWarning);
+    file.setValue("system/gpu-critical", p.gpuCritical);
 }
 
 }  // namespace sys

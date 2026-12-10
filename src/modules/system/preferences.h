@@ -15,12 +15,19 @@ struct Preferences {
     QString diskMount = QStringLiteral("/");
     DiskMetric diskMetric = DiskMetric::Free;
     bool showBoot = false;
+    /// What the bar shows; the popup is always complete.
+    bool barCpu = true;
+    bool barGpu = true;
+    bool barMemory = true;
+    bool barDisk = true;
     int cpuWarning = 70;
     int cpuCritical = 90;
     int memoryWarning = 75;
     int memoryCritical = 90;
     int diskWarning = 20;
     int diskCritical = 10;
+    int gpuWarning = 80;
+    int gpuCritical = 95;
 };
 
 /// Reads the preferences; missing or unusable values fall back to the defaults.

@@ -1,7 +1,12 @@
+#include "core/settings_window.h"
 #include "modules/audio/module.h"
+#include "modules/audio/preferences.h"
+#include "modules/audio/settings_section.h"
 #include "modules/system/module.h"
+#include "modules/system/settings_section.h"
 
 #include <QByteArray>
+#include <QCoreApplication>
 #include <QString>
 #include <QTextStream>
 
@@ -23,8 +28,9 @@ int usage(bool legacy)
         lead = "       ";
     }
     if (!legacy) {
-        for (const char *command : {"popup", "status cpu|memory|disk", "export-bar-icons"})
+        for (const char *command : {"popup", "status cpu|gpu|memory|disk", "export-bar-icons"})
             out << lead << "waybar-menus system " << command << '\n';
+        out << lead << "waybar-menus settings [general|audio|system]\n";
     }
     return 2;
 }
@@ -45,6 +51,16 @@ int main(int argc, char **argv)
     const QByteArray command = argc > first ? argv[first] : "";
     const QByteArray argument = argc > first + 1 ? argv[first + 1] : "";
 
+    // One window holds the settings of every module; a new module adds its tab here.
+    if (module == "settings") {
+        audio::migrateLegacySettings();
+        const QList<ui::SettingsTab> tabs{
+            {"general", [] { return QCoreApplication::translate("ui::General", "General"); }, ui::addGeneralSettings},
+            audio::settingsTab(), sys::settingsTab()};
+        const QByteArray tab = argc > 2 ? argv[2] : "";
+        const int status = ui::runSettings(argc, argv, tab, tabs);
+        return status == 2 ? usage(legacy) : status;
+    }
     if (module != "audio" && module != "system")
         return usage(legacy);
     const int status = module == "audio" ? audio::run(argc, argv, command, argument) : sys::run(argc, argv, command, argument);

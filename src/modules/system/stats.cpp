@@ -24,6 +24,23 @@ QString unescape(const QByteArray &field)
 
 }  // namespace
 
+/// Filters the fixed order by the choices.
+QList<QByteArray> barResources(bool cpu, bool gpu, bool memory, bool disk, bool gpuPresent)
+{
+    QList<QByteArray> result;
+    if (cpu)
+        result.append("cpu");
+    if (gpu && gpuPresent)
+        result.append("gpu");
+    if (memory)
+        result.append("memory");
+    if (disk)
+        result.append("disk");
+    if (result.isEmpty())
+        result.append("cpu");
+    return result;
+}
+
 /// Reads the "cpu" lines; idle and I/O wait count as idle, guest time is already inside user time.
 QList<CpuTimes> parseCpuTimes(const QByteArray &stat)
 {

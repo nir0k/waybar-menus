@@ -4,6 +4,9 @@
 
 #include <QKeyEvent>
 #include <QFontMetrics>
+#include <QHBoxLayout>
+#include <QShortcut>
+#include <QTabBar>
 #include <QPainter>
 #include <QStyle>
 #include <QStyleOptionComboBox>
@@ -134,6 +137,36 @@ void ElidedLabel::elide()
 {
     setTextFormat(Qt::PlainText);
     setText(fontMetrics().elidedText(m_text, Qt::ElideRight, width()));
+}
+
+/// Centres a column in a row.
+QWidget *centred(QWidget *column, int width, QWidget *parent)
+{
+    auto *row = new QWidget(parent);
+    auto *layout = new QHBoxLayout(row);
+    layout->setContentsMargins(0, 0, 0, 0);
+    column->setMaximumWidth(width);
+    layout->addStretch(1);
+    layout->addWidget(column, 100);
+    layout->addStretch(1);
+    return row;
+}
+
+/// Adds the usual shortcuts.
+void addTabShortcuts(QTabBar *tabs, QWidget *window)
+{
+    const std::pair<QKeySequence, int> keys[] = {
+        {QKeySequence(Qt::CTRL | Qt::Key_Tab), 1},
+        {QKeySequence(Qt::CTRL | Qt::Key_PageDown), 1},
+        {QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Backtab), -1},
+        // Wayland reports the key as Tab or Backtab depending on the layout.
+        {QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Tab), -1},
+        {QKeySequence(Qt::CTRL | Qt::Key_PageUp), -1}};
+    for (const auto &[sequence, by] : keys) {
+        QObject::connect(new QShortcut(sequence, window), &QShortcut::activated, tabs, [tabs, by] {
+            tabs->setCurrentIndex((tabs->currentIndex() + by + tabs->count()) % tabs->count());
+        });
+    }
 }
 
 }  // namespace ui

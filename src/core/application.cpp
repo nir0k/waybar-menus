@@ -22,13 +22,18 @@ Translation::Translation()
 }
 
 /// A stale socket of a crashed instance is replaced.
-bool claimInstance(QLocalServer &server, const QString &name)
+bool claimInstance(QLocalServer &server, const QString &name, const QByteArray &message)
 {
     const QString address = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + QLatin1Char('/') + name;
     QLocalSocket running;
     running.connectToServer(address);
-    if (running.waitForConnected(200))
+    if (running.waitForConnected(200)) {
+        if (!message.isEmpty()) {
+            running.write(message);
+            running.waitForBytesWritten(200);
+        }
         return false;
+    }
     QLocalServer::removeServer(address);
     return server.listen(address);
 }

@@ -1,790 +1,869 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="ru_RU">
-<context>
-    <name>Bar</name>
-    <message>
-        <location filename="../src/modules/audio/bar_commands.cpp" line="70"/>
-        <source>No device</source>
-        <translation>Нет устройства</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/bar_commands.cpp" line="71"/>
-        <source>%1%</source>
-        <translation>%1%</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/bar_commands.cpp" line="73"/>
-        <source>off (%1%)</source>
-        <translation>выключен (%1%)</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/bar_commands.cpp" line="74"/>
-        <source>Speaker: %1</source>
-        <translation>Звук: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/bar_commands.cpp" line="75"/>
-        <source>Microphone: %1</source>
-        <translation>Микрофон: %1</translation>
-    </message>
-</context>
-<context>
-    <name>audio::AudioService</name>
-    <message>
-        <location filename="../src/modules/audio/audio_service.cpp" line="128"/>
-        <source>%1 – %2</source>
-        <translation>%1 – %2</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/audio_service.cpp" line="131"/>
-        <source>%1 (unplugged)</source>
-        <translation>%1 (не подключено)</translation>
-    </message>
-</context>
-<context>
-    <name>audio::Settings</name>
-    <message>
-        <location filename="../src/modules/audio/settings_section.cpp" line="14"/>
-        <source>Audio</source>
-        <translation>Звук</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/settings_section.cpp" line="15"/>
-        <source>Speaker in the bar</source>
-        <translation>Динамик на панели</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/settings_section.cpp" line="16"/>
-        <source>Icon and percent</source>
-        <translation>Значок и проценты</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/settings_section.cpp" line="17"/>
-        <source>Icon only</source>
-        <translation>Только значок</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/settings_section.cpp" line="23"/>
-        <source>Volume notification</source>
-        <translation>Уведомление о громкости</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/settings_section.cpp" line="24"/>
-        <location filename="../src/modules/audio/settings_section.cpp" line="32"/>
-        <source>On</source>
-        <translation>Вкл.</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/settings_section.cpp" line="24"/>
-        <location filename="../src/modules/audio/settings_section.cpp" line="32"/>
-        <source>Off</source>
-        <translation>Выкл.</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/settings_section.cpp" line="30"/>
-        <source>The notification service decides where it appears.</source>
-        <translation>Место на экране задаёт служба уведомлений.</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/settings_section.cpp" line="31"/>
-        <source>Slider volume sound</source>
-        <translation>Звук при движении ползунка</translation>
-    </message>
-</context>
-<context>
-    <name>core::Format</name>
-    <message>
-        <location filename="../src/core/format.cpp" line="11"/>
-        <source>B</source>
-        <translation>Б</translation>
-    </message>
-    <message>
-        <location filename="../src/core/format.cpp" line="11"/>
-        <source>KiB</source>
-        <translation>КиБ</translation>
-    </message>
-    <message>
-        <location filename="../src/core/format.cpp" line="12"/>
-        <source>MiB</source>
-        <translation>МиБ</translation>
-    </message>
-    <message>
-        <location filename="../src/core/format.cpp" line="12"/>
-        <source>GiB</source>
-        <translation>ГиБ</translation>
-    </message>
-    <message>
-        <location filename="../src/core/format.cpp" line="13"/>
-        <source>TiB</source>
-        <translation>ТиБ</translation>
-    </message>
-</context>
-<context>
-    <name>mixer::MixerWindow</name>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="174"/>
-        <source>Sound settings</source>
-        <translation>Настройки звука</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="293"/>
-        <source>Unmute %1</source>
-        <translation>Включить звук: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="293"/>
-        <source>Mute %1</source>
-        <translation>Выключить звук: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="296"/>
-        <source>%1%</source>
-        <translation>%1%</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="192"/>
-        <source>Output</source>
-        <translation>Вывод</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="193"/>
-        <source>Input</source>
-        <translation>Ввод</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="376"/>
-        <source>No input device</source>
-        <translation>Нет устройств ввода</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="393"/>
-        <source>No output device</source>
-        <translation>Нет устройств вывода</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="194"/>
-        <source>Applications</source>
-        <translation>Приложения</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="191"/>
-        <source>Sections</source>
-        <translation>Разделы</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="195"/>
-        <source>Reset levels</source>
-        <translation>Сбросить уровни</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="196"/>
-        <source>Reset all application volumes to 100% and unmute</source>
-        <translation>Вернуть всем приложениям 100% и включить звук</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="296"/>
-        <source>Muted</source>
-        <translation>Выкл.</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="429"/>
-        <source>Default</source>
-        <translation>По умолчанию</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="430"/>
-        <source>Set as default</source>
-        <translation>Использовать по умолчанию</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="433"/>
-        <source>Set %1 as default</source>
-        <translation>Использовать по умолчанию: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="435"/>
-        <source>Not connected</source>
-        <translation>Не подключено</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="444"/>
-        <source>Volume of %1</source>
-        <translation>Громкость: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="455"/>
-        <source>Input level of %1</source>
-        <translation>Уровень сигнала: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="456"/>
-        <source>Input level</source>
-        <translation>Уровень сигнала</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="461"/>
-        <source>Headset mode turns on when an application starts recording; the level is shown then.</source>
-        <translation>Режим гарнитуры включается, когда приложение начинает запись; тогда появится и уровень.</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="465"/>
-        <source>Port</source>
-        <translation>Порт</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="467"/>
-        <source>Port of %1</source>
-        <translation>Порт: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="470"/>
-        <source>%1 (unplugged)</source>
-        <translation>%1 (не подключено)</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="512"/>
-        <source>Card profile</source>
-        <translation>Профиль карты</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="534"/>
-        <source>Applies to the whole card, its output and input.</source>
-        <translation>Действует на всю карту: и на вывод, и на ввод.</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/mixer_window.cpp" line="516"/>
-        <source>Profile of %1</source>
-        <translation>Профиль: %1</translation>
-    </message>
-</context>
-<context>
-    <name>osd::Notification</name>
-    <message>
-        <location filename="../src/modules/audio/notification.cpp" line="41"/>
-        <source>Sound off</source>
-        <translation>Звук выключен</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/notification.cpp" line="42"/>
-        <source>Microphone off</source>
-        <translation>Микрофон выключен</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/notification.cpp" line="44"/>
-        <source>Sound: %1%</source>
-        <translation>Звук: %1%</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/notification.cpp" line="45"/>
-        <source>Microphone: %1%</source>
-        <translation>Микрофон: %1%</translation>
-    </message>
-</context>
-<context>
-    <name>osd::OsdWindow</name>
-    <message>
-        <location filename="../src/modules/audio/osd_window.cpp" line="84"/>
-        <source>Sound off</source>
-        <translation>Звук выключен</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/osd_window.cpp" line="84"/>
-        <source>Sound</source>
-        <translation>Звук</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/osd_window.cpp" line="86"/>
-        <source>Microphone off</source>
-        <translation>Микрофон выключен</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/osd_window.cpp" line="86"/>
-        <source>Microphone</source>
-        <translation>Микрофон</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/osd_window.cpp" line="97"/>
-        <source>%1%</source>
-        <translation>%1%</translation>
-    </message>
-</context>
-<context>
-    <name>popup::AppsSection</name>
-    <message>
-        <location filename="../src/modules/audio/apps_section.cpp" line="47"/>
-        <source>Reset all application volumes to 100% and unmute</source>
-        <translation>Вернуть всем приложениям 100% и включить звук</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/apps_section.cpp" line="59"/>
-        <source>Nothing is playing</source>
-        <translation>Ничего не воспроизводится</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/apps_section.cpp" line="60"/>
-        <source>Nothing is playing. Applications appear here while they play sound.</source>
-        <translation>Ничего не воспроизводится. Приложения появляются здесь, пока воспроизводят звук.</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/apps_section.cpp" line="128"/>
-        <source>Applications (%1)</source>
-        <translation>Приложения (%1)</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/apps_section.cpp" line="151"/>
-        <source>Volume of %1</source>
-        <translation>Громкость: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/apps_section.cpp" line="153"/>
-        <source>%1%</source>
-        <translation>%1%</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/apps_section.cpp" line="153"/>
-        <source>Muted</source>
-        <translation>Выкл.</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/apps_section.cpp" line="156"/>
-        <source>Unmute %1</source>
-        <translation>Включить звук: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/apps_section.cpp" line="156"/>
-        <source>Mute %1</source>
-        <translation>Выключить звук: %1</translation>
-    </message>
-</context>
-<context>
-    <name>popup::PopupWindow</name>
-    <message>
-        <location filename="../src/modules/audio/module.cpp" line="49"/>
-        <source>Sound</source>
-        <translation>Звук</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/module.cpp" line="27"/>
-        <source>System</source>
-        <translation>Система</translation>
-    </message>
-</context>
-<context>
-    <name>popup::SettingsView</name>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="28"/>
-        <source>Back</source>
-        <translation>Назад</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="29"/>
-        <source>Settings</source>
-        <translation>Настройки</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="31"/>
-        <source>Close</source>
-        <translation>Закрыть</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="44"/>
-        <source>General</source>
-        <translation>Общие</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="45"/>
-        <source>Popup position</source>
-        <translation>Расположение окна</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="46"/>
-        <source>Top right</source>
-        <translation>Справа вверху</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="46"/>
-        <source>Top left</source>
-        <translation>Слева вверху</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="46"/>
-        <source>Top centre</source>
-        <translation>Сверху по центру</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="46"/>
-        <source>Bottom right</source>
-        <translation>Справа внизу</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="46"/>
-        <source>Bottom left</source>
-        <translation>Слева внизу</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="52"/>
-        <source>Bar icons</source>
-        <translation>Значки панели</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="65"/>
-        <source>Palette</source>
-        <translation>Палитра</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="76"/>
-        <source>Mode</source>
-        <translation>Режим</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="84"/>
-        <source>This palette has only a dark variant.</source>
-        <translation>У этой палитры только тёмный вариант.</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="84"/>
-        <source>This palette has only a light variant.</source>
-        <translation>У этой палитры только светлый вариант.</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="76"/>
-        <source>Follow the system</source>
-        <translation>Как в системе</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="52"/>
-        <source>Nerd Font</source>
-        <translation>Nerd Font</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="52"/>
-        <source>Built-in</source>
-        <translation>Встроенные</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="76"/>
-        <source>Light</source>
-        <translation>Светлая</translation>
-    </message>
-    <message>
-        <location filename="../src/core/settings_view.cpp" line="76"/>
-        <source>Dark</source>
-        <translation>Тёмная</translation>
-    </message>
-</context>
-<context>
-    <name>popup::SoundView</name>
-    <message>
-        <location filename="../src/modules/audio/sound_view.cpp" line="31"/>
-        <source>Sound</source>
-        <translation>Звук</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/sound_view.cpp" line="43"/>
-        <source>Popup settings</source>
-        <translation>Настройки окна</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/sound_view.cpp" line="45"/>
-        <source>Close</source>
-        <translation>Закрыть</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/sound_view.cpp" line="48"/>
-        <source>Output</source>
-        <translation>Вывод</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/sound_view.cpp" line="49"/>
-        <source>Microphone</source>
-        <translation>Микрофон</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/sound_view.cpp" line="53"/>
-        <source>Sound settings</source>
-        <translation>Настройки звука</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/sound_view.cpp" line="81"/>
-        <source>Output volume</source>
-        <translation>Громкость вывода</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/sound_view.cpp" line="82"/>
-        <source>Microphone sensitivity</source>
-        <translation>Чувствительность микрофона</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/sound_view.cpp" line="91"/>
-        <source>Output device</source>
-        <translation>Устройство вывода</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/sound_view.cpp" line="92"/>
-        <source>Input device</source>
-        <translation>Устройство ввода</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/sound_view.cpp" line="136"/>
-        <source>Turn sound on</source>
-        <translation>Включить звук</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/sound_view.cpp" line="136"/>
-        <source>Turn sound off</source>
-        <translation>Выключить звук</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/sound_view.cpp" line="138"/>
-        <source>Turn microphone on</source>
-        <translation>Включить микрофон</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/sound_view.cpp" line="138"/>
-        <source>Turn microphone off</source>
-        <translation>Выключить микрофон</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/audio/sound_view.cpp" line="144"/>
-        <source>%1%</source>
-        <translation>%1%</translation>
-    </message>
-</context>
-<context>
-    <name>sys::Bar</name>
-    <message>
-        <location filename="../src/modules/system/bar.cpp" line="48"/>
-        <source>CPU: %1%</source>
-        <translation>Процессор: %1%</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/bar.cpp" line="55"/>
-        <source>Memory: %1 of %2</source>
-        <translation>Память: %1 из %2</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/bar.cpp" line="63"/>
-        <source>Disk %1: %2 free of %3</source>
-        <translation>Диск %1: свободно %2 из %3</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/bar.cpp" line="66"/>
-        <source>Disk %1 is not mounted</source>
-        <translation>Диск %1 не смонтирован</translation>
-    </message>
-</context>
-<context>
-    <name>sys::Page</name>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="49"/>
-        <source>System</source>
-        <translation>Система</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="51"/>
-        <source>Settings</source>
-        <translation>Настройки</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="52"/>
-        <source>Close</source>
-        <translation>Закрыть</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="64"/>
-        <source>CPU</source>
-        <translation>Процессор</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="67"/>
-        <source>CPU load, last 5 minutes</source>
-        <translation>Загрузка процессора за 5 минут</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="71"/>
-        <source>Load of every processor thread</source>
-        <translation>Загрузка каждого потока процессора</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="87"/>
-        <source>Top processes</source>
-        <translation>Самые тяжёлые процессы</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="77"/>
-        <source>Memory</source>
-        <translation>Память</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="65"/>
-        <location filename="../src/modules/system/page.cpp" line="78"/>
-        <source>Last 5 minutes</source>
-        <translation>За 5 минут</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="69"/>
-        <source>Threads</source>
-        <translation>Потоки</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="73"/>
-        <source>Top processes · share of all threads</source>
-        <translation>Тяжёлые процессы · доля всех потоков</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="80"/>
-        <source>Memory use, last 5 minutes</source>
-        <translation>Занятая память за 5 минут</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="91"/>
-        <source>Disks</source>
-        <translation>Диски</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="145"/>
-        <source>almost full</source>
-        <translation>почти заполнен</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="145"/>
-        <source>critical</source>
-        <translation>критично</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="146"/>
-        <source>little space</source>
-        <translation>мало места</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="146"/>
-        <source>high</source>
-        <translation>много</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="174"/>
-        <source>Used %1 of %2 · cache %3</source>
-        <translation>Занято %1 из %2 · кэш %3</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="177"/>
-        <source>Available %1 · swap %2 of %3</source>
-        <translation>Доступно %1 · подкачка %2 из %3</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="231"/>
-        <source>%1 free of %2 · %3% used</source>
-        <translation>Свободно %1 из %2 · занято %3%</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/page.cpp" line="237"/>
-        <source>%1: %2</source>
-        <translation>%1: %2</translation>
-    </message>
-</context>
-<context>
-    <name>sys::Settings</name>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="49"/>
-        <source>System</source>
-        <translation>Система</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="62"/>
-        <location filename="../src/modules/system/settings_section.cpp" line="65"/>
-        <source>Disk in the bar</source>
-        <translation>Диск в панели</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="67"/>
-        <source>Value in the bar</source>
-        <translation>Значение в панели</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="67"/>
-        <source>Free</source>
-        <translation>Свободно</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="67"/>
-        <source>Used</source>
-        <translation>Занято</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="70"/>
-        <source>Boot partitions in the list</source>
-        <translation>Загрузочные разделы в списке</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="70"/>
-        <source>Hidden</source>
-        <translation>Скрыты</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="70"/>
-        <source>Shown</source>
-        <translation>Показаны</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="79"/>
-        <source>Thresholds</source>
-        <translation>Пороги</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="80"/>
-        <source>Warning</source>
-        <translation>Внимание</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="81"/>
-        <source>Critical</source>
-        <translation>Критично</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="103"/>
-        <source>CPU load</source>
-        <translation>Процессор</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="104"/>
-        <source>CPU warning</source>
-        <translation>Порог предупреждения процессора</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="106"/>
-        <source>CPU critical</source>
-        <translation>Критический порог процессора</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="108"/>
-        <source>Memory used</source>
-        <translation>Память занята</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="109"/>
-        <source>Memory warning</source>
-        <translation>Порог предупреждения памяти</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="111"/>
-        <source>Memory critical</source>
-        <translation>Критический порог памяти</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="113"/>
-        <source>Disk free</source>
-        <translation>Свободно на диске</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="114"/>
-        <source>Disk warning</source>
-        <translation>Порог предупреждения диска</translation>
-    </message>
-    <message>
-        <location filename="../src/modules/system/settings_section.cpp" line="116"/>
-        <source>Disk critical</source>
-        <translation>Критический порог диска</translation>
-    </message>
-</context>
+    <context>
+        <name>Bar</name>
+        <message>
+            <location filename="../src/modules/audio/bar_commands.cpp" line="70" />
+            <source>No device</source>
+            <translation>Нет устройства</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/bar_commands.cpp" line="71" />
+            <source>%1%</source>
+            <translation>%1%</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/bar_commands.cpp" line="73" />
+            <source>off (%1%)</source>
+            <translation>выключен (%1%)</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/bar_commands.cpp" line="74" />
+            <source>Speaker: %1</source>
+            <translation>Звук: %1</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/bar_commands.cpp" line="75" />
+            <source>Microphone: %1</source>
+            <translation>Микрофон: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>audio::AudioService</name>
+        <message>
+            <location filename="../src/modules/audio/audio_service.cpp" line="128" />
+            <source>%1 – %2</source>
+            <translation>%1 – %2</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/audio_service.cpp" line="131" />
+            <source>%1 (unplugged)</source>
+            <translation>%1 (не подключено)</translation>
+        </message>
+    </context>
+    <context>
+        <name>audio::Settings</name>
+        <message>
+            <location filename="../src/modules/audio/settings_section.cpp" line="17" />
+            <source>Speaker in the bar</source>
+            <translation>Динамик на панели</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/settings_section.cpp" line="18" />
+            <source>Icon and percent</source>
+            <translation>Значок и проценты</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/settings_section.cpp" line="19" />
+            <source>Icon only</source>
+            <translation>Только значок</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/settings_section.cpp" line="25" />
+            <source>Volume notification</source>
+            <translation>Уведомление о громкости</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/settings_section.cpp" line="26" />
+            <location filename="../src/modules/audio/settings_section.cpp" line="34" />
+            <source>On</source>
+            <translation>Вкл.</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/settings_section.cpp" line="26" />
+            <location filename="../src/modules/audio/settings_section.cpp" line="34" />
+            <source>Off</source>
+            <translation>Выкл.</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/settings_section.cpp" line="32" />
+            <source>The notification service decides where it appears.</source>
+            <translation>Место на экране задаёт служба уведомлений.</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/settings_section.cpp" line="33" />
+            <source>Slider volume sound</source>
+            <translation>Звук при движении ползунка</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/settings_section.cpp" line="47" />
+            <source>Sound</source>
+            <translation>Звук</translation>
+        </message>
+    </context>
+    <context>
+        <name>core::Format</name>
+        <message>
+            <location filename="../src/core/format.cpp" line="11" />
+            <source>B</source>
+            <translation>Б</translation>
+        </message>
+        <message>
+            <location filename="../src/core/format.cpp" line="11" />
+            <source>KiB</source>
+            <translation>КиБ</translation>
+        </message>
+        <message>
+            <location filename="../src/core/format.cpp" line="12" />
+            <source>MiB</source>
+            <translation>МиБ</translation>
+        </message>
+        <message>
+            <location filename="../src/core/format.cpp" line="12" />
+            <source>GiB</source>
+            <translation>ГиБ</translation>
+        </message>
+        <message>
+            <location filename="../src/core/format.cpp" line="13" />
+            <source>TiB</source>
+            <translation>ТиБ</translation>
+        </message>
+    </context>
+    <context>
+        <name>mixer::MixerWindow</name>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="160" />
+            <source>Sound settings</source>
+            <translation>Настройки звука</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="268" />
+            <source>Unmute %1</source>
+            <translation>Включить звук: %1</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="268" />
+            <source>Mute %1</source>
+            <translation>Выключить звук: %1</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="271" />
+            <source>%1%</source>
+            <translation>%1%</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="178" />
+            <source>Output</source>
+            <translation>Вывод</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="179" />
+            <source>Input</source>
+            <translation>Ввод</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="351" />
+            <source>No input device</source>
+            <translation>Нет устройств ввода</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="368" />
+            <source>No output device</source>
+            <translation>Нет устройств вывода</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="180" />
+            <source>Applications</source>
+            <translation>Приложения</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="177" />
+            <source>Sections</source>
+            <translation>Разделы</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="181" />
+            <source>Reset levels</source>
+            <translation>Сбросить уровни</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="182" />
+            <source>Reset all application volumes to 100% and unmute</source>
+            <translation>Вернуть всем приложениям 100% и включить звук</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="271" />
+            <source>Muted</source>
+            <translation>Выкл.</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="404" />
+            <source>Default</source>
+            <translation>По умолчанию</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="405" />
+            <source>Set as default</source>
+            <translation>Использовать по умолчанию</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="408" />
+            <source>Set %1 as default</source>
+            <translation>Использовать по умолчанию: %1</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="410" />
+            <source>Not connected</source>
+            <translation>Не подключено</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="419" />
+            <source>Volume of %1</source>
+            <translation>Громкость: %1</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="430" />
+            <source>Input level of %1</source>
+            <translation>Уровень сигнала: %1</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="431" />
+            <source>Input level</source>
+            <translation>Уровень сигнала</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="436" />
+            <source>Headset mode turns on when an application starts recording; the level is shown then.</source>
+            <translation>Режим гарнитуры включается, когда приложение начинает запись; тогда появится и уровень.</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="440" />
+            <source>Port</source>
+            <translation>Порт</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="442" />
+            <source>Port of %1</source>
+            <translation>Порт: %1</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="445" />
+            <source>%1 (unplugged)</source>
+            <translation>%1 (не подключено)</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="487" />
+            <source>Card profile</source>
+            <translation>Профиль карты</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="509" />
+            <source>Applies to the whole card, its output and input.</source>
+            <translation>Действует на всю карту: и на вывод, и на ввод.</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/mixer_window.cpp" line="491" />
+            <source>Profile of %1</source>
+            <translation>Профиль: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>osd::Notification</name>
+        <message>
+            <location filename="../src/modules/audio/notification.cpp" line="41" />
+            <source>Sound off</source>
+            <translation>Звук выключен</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/notification.cpp" line="42" />
+            <source>Microphone off</source>
+            <translation>Микрофон выключен</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/notification.cpp" line="44" />
+            <source>Sound: %1%</source>
+            <translation>Звук: %1%</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/notification.cpp" line="45" />
+            <source>Microphone: %1%</source>
+            <translation>Микрофон: %1%</translation>
+        </message>
+    </context>
+    <context>
+        <name>osd::OsdWindow</name>
+        <message>
+            <location filename="../src/modules/audio/osd_window.cpp" line="84" />
+            <source>Sound off</source>
+            <translation>Звук выключен</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/osd_window.cpp" line="84" />
+            <source>Sound</source>
+            <translation>Звук</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/osd_window.cpp" line="86" />
+            <source>Microphone off</source>
+            <translation>Микрофон выключен</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/osd_window.cpp" line="86" />
+            <source>Microphone</source>
+            <translation>Микрофон</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/osd_window.cpp" line="97" />
+            <source>%1%</source>
+            <translation>%1%</translation>
+        </message>
+    </context>
+    <context>
+        <name>popup::AppsSection</name>
+        <message>
+            <location filename="../src/modules/audio/apps_section.cpp" line="47" />
+            <source>Reset all application volumes to 100% and unmute</source>
+            <translation>Вернуть всем приложениям 100% и включить звук</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/apps_section.cpp" line="59" />
+            <source>Nothing is playing</source>
+            <translation>Ничего не воспроизводится</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/apps_section.cpp" line="60" />
+            <source>Nothing is playing. Applications appear here while they play sound.</source>
+            <translation>Ничего не воспроизводится. Приложения появляются здесь, пока воспроизводят звук.</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/apps_section.cpp" line="128" />
+            <source>Applications (%1)</source>
+            <translation>Приложения (%1)</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/apps_section.cpp" line="151" />
+            <source>Volume of %1</source>
+            <translation>Громкость: %1</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/apps_section.cpp" line="153" />
+            <source>%1%</source>
+            <translation>%1%</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/apps_section.cpp" line="153" />
+            <source>Muted</source>
+            <translation>Выкл.</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/apps_section.cpp" line="156" />
+            <source>Unmute %1</source>
+            <translation>Включить звук: %1</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/apps_section.cpp" line="156" />
+            <source>Mute %1</source>
+            <translation>Выключить звук: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>popup::PopupWindow</name>
+        <message>
+            <location filename="../src/modules/audio/module.cpp" line="48" />
+            <source>Sound</source>
+            <translation>Звук</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/module.cpp" line="27" />
+            <source>System</source>
+            <translation>Система</translation>
+        </message>
+    </context>
+    <context>
+        <name>popup::SoundView</name>
+        <message>
+            <location filename="../src/modules/audio/sound_view.cpp" line="31" />
+            <source>Sound</source>
+            <translation>Звук</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/sound_view.cpp" line="43" />
+            <source>Settings</source>
+            <translation>Настройки</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/sound_view.cpp" line="45" />
+            <source>Close</source>
+            <translation>Закрыть</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/sound_view.cpp" line="48" />
+            <source>Output</source>
+            <translation>Вывод</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/sound_view.cpp" line="49" />
+            <source>Microphone</source>
+            <translation>Микрофон</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/sound_view.cpp" line="53" />
+            <source>Sound settings</source>
+            <translation>Настройки звука</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/sound_view.cpp" line="81" />
+            <source>Output volume</source>
+            <translation>Громкость вывода</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/sound_view.cpp" line="82" />
+            <source>Microphone sensitivity</source>
+            <translation>Чувствительность микрофона</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/sound_view.cpp" line="91" />
+            <source>Output device</source>
+            <translation>Устройство вывода</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/sound_view.cpp" line="92" />
+            <source>Input device</source>
+            <translation>Устройство ввода</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/sound_view.cpp" line="136" />
+            <source>Turn sound on</source>
+            <translation>Включить звук</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/sound_view.cpp" line="136" />
+            <source>Turn sound off</source>
+            <translation>Выключить звук</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/sound_view.cpp" line="138" />
+            <source>Turn microphone on</source>
+            <translation>Включить микрофон</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/sound_view.cpp" line="138" />
+            <source>Turn microphone off</source>
+            <translation>Выключить микрофон</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/audio/sound_view.cpp" line="144" />
+            <source>%1%</source>
+            <translation>%1%</translation>
+        </message>
+    </context>
+    <context>
+        <name>sys::Bar</name>
+        <message>
+            <location filename="../src/modules/system/bar.cpp" line="63" />
+            <source>CPU: %1%</source>
+            <translation>Процессор: %1%</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/bar.cpp" line="69" />
+            <source>GPU: %1%</source>
+            <translation>Видеокарта: %1%</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/bar.cpp" line="76" />
+            <source>Memory: %1 of %2</source>
+            <translation>Память: %1 из %2</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/bar.cpp" line="84" />
+            <source>Disk %1: %2 free of %3</source>
+            <translation>Диск %1: свободно %2 из %3</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/bar.cpp" line="87" />
+            <source>Disk %1 is not mounted</source>
+            <translation>Диск %1 не смонтирован</translation>
+        </message>
+    </context>
+    <context>
+        <name>sys::Page</name>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="49" />
+            <source>System</source>
+            <translation>Система</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="51" />
+            <source>Settings</source>
+            <translation>Настройки</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="52" />
+            <source>Close</source>
+            <translation>Закрыть</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="64" />
+            <source>CPU</source>
+            <translation>Процессор</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="67" />
+            <source>CPU load, last 5 minutes</source>
+            <translation>Загрузка процессора за 5 минут</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="71" />
+            <source>Load of every processor thread</source>
+            <translation>Загрузка каждого потока процессора</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="87" />
+            <source>Top processes</source>
+            <translation>Самые тяжёлые процессы</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="77" />
+            <source>Memory</source>
+            <translation>Память</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="65" />
+            <location filename="../src/modules/system/page.cpp" line="78" />
+            <location filename="../src/modules/system/page.cpp" line="94" />
+            <source>Last 5 minutes</source>
+            <translation>За 5 минут</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="69" />
+            <source>Threads</source>
+            <translation>Потоки</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="73" />
+            <source>Top processes · share of all threads</source>
+            <translation>Тяжёлые процессы · доля всех потоков</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="80" />
+            <source>Memory use, last 5 minutes</source>
+            <translation>Занятая память за 5 минут</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="93" />
+            <source>GPU</source>
+            <translation>Видеокарта</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="96" />
+            <source>GPU load, last 5 minutes</source>
+            <translation>Загрузка видеокарты за 5 минут</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="102" />
+            <source>Video memory in use</source>
+            <translation>Занятая видеопамять</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="108" />
+            <source>Disks</source>
+            <translation>Диски</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="162" />
+            <source>almost full</source>
+            <translation>почти заполнен</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="162" />
+            <source>critical</source>
+            <translation>критично</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="163" />
+            <source>little space</source>
+            <translation>мало места</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="163" />
+            <source>high</source>
+            <translation>много</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="191" />
+            <source>Used %1 of %2 · cache %3</source>
+            <translation>Занято %1 из %2 · кэш %3</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="194" />
+            <source>Available %1 · swap %2 of %3</source>
+            <translation>Доступно %1 · подкачка %2 из %3</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="209" />
+            <source>Video memory: %1 of %2</source>
+            <translation>Видеопамять: %1 из %2</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="210" />
+            <source>Video memory is not reported</source>
+            <translation>Драйвер не сообщает о видеопамяти</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="266" />
+            <source>%1 free of %2 · %3% used</source>
+            <translation>Свободно %1 из %2 · занято %3%</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/page.cpp" line="272" />
+            <source>%1: %2</source>
+            <translation>%1: %2</translation>
+        </message>
+    </context>
+    <context>
+        <name>sys::Settings</name>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="48" />
+            <source>Show in the bar</source>
+            <translation>Показывать в панели</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="68" />
+            <source>CPU</source>
+            <translation>Процессор</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="70" />
+            <source>GPU</source>
+            <translation>Видеокарта</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="71" />
+            <source>Memory</source>
+            <translation>Память</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="72" />
+            <source>Disk</source>
+            <translation>Диск</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="75" />
+            <source>One item stays: the popup opens from it.</source>
+            <translation>Один пункт остаётся: с него открывается всплывающее окно.</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="84" />
+            <source>Disks</source>
+            <translation>Диски</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="97" />
+            <location filename="../src/modules/system/settings_section.cpp" line="100" />
+            <source>Disk in the bar</source>
+            <translation>Диск в панели</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="102" />
+            <source>Value in the bar</source>
+            <translation>Значение в панели</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="102" />
+            <source>Free</source>
+            <translation>Свободно</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="102" />
+            <source>Used</source>
+            <translation>Занято</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="105" />
+            <source>Boot partitions in the disk list</source>
+            <translation>Загрузочные разделы в списке дисков</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="105" />
+            <source>Hidden</source>
+            <translation>Скрыты</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="105" />
+            <source>Shown</source>
+            <translation>Показаны</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="114" />
+            <source>Thresholds</source>
+            <translation>Пороги</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="115" />
+            <source>Warning</source>
+            <translation>Внимание</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="116" />
+            <source>Critical</source>
+            <translation>Критично</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="138" />
+            <source>CPU load</source>
+            <translation>Процессор</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="139" />
+            <source>CPU warning</source>
+            <translation>Порог предупреждения процессора</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="141" />
+            <source>CPU critical</source>
+            <translation>Критический порог процессора</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="143" />
+            <source>Memory used</source>
+            <translation>Память занята</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="144" />
+            <source>Memory warning</source>
+            <translation>Порог предупреждения памяти</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="146" />
+            <source>Memory critical</source>
+            <translation>Критический порог памяти</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="149" />
+            <source>GPU load</source>
+            <translation>Видеокарта</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="150" />
+            <source>GPU warning</source>
+            <translation>Порог предупреждения видеокарты</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="152" />
+            <source>GPU critical</source>
+            <translation>Критический порог видеокарты</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="155" />
+            <source>Disk free</source>
+            <translation>Свободно на диске</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="156" />
+            <source>Disk warning</source>
+            <translation>Порог предупреждения диска</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="158" />
+            <source>Disk critical</source>
+            <translation>Критический порог диска</translation>
+        </message>
+        <message>
+            <location filename="../src/modules/system/settings_section.cpp" line="167" />
+            <source>CPU, memory, disk</source>
+            <translation>Процессор, память, диски</translation>
+        </message>
+    </context>
+    <context>
+        <name>ui::General</name>
+        <message>
+            <location filename="../src/main.cpp" line="58" />
+            <source>General</source>
+            <translation>Общие</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_form.cpp" line="24" />
+            <source>Popup position</source>
+            <translation>Расположение всплывающего окна</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_form.cpp" line="25" />
+            <source>Top right</source>
+            <translation>Справа вверху</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_form.cpp" line="25" />
+            <source>Top left</source>
+            <translation>Слева вверху</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_form.cpp" line="25" />
+            <source>Top centre</source>
+            <translation>Сверху по центру</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_form.cpp" line="25" />
+            <source>Bottom right</source>
+            <translation>Справа внизу</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_form.cpp" line="25" />
+            <source>Bottom left</source>
+            <translation>Слева внизу</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_form.cpp" line="31" />
+            <source>Bar icons</source>
+            <translation>Значки панели</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_form.cpp" line="31" />
+            <source>Nerd Font</source>
+            <translation>Nerd Font</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_form.cpp" line="31" />
+            <source>Built-in</source>
+            <translation>Встроенные</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_form.cpp" line="44" />
+            <source>Palette</source>
+            <translation>Палитра</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_form.cpp" line="55" />
+            <source>Mode</source>
+            <translation>Режим</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_form.cpp" line="55" />
+            <source>Follow the system</source>
+            <translation>Как в системе</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_form.cpp" line="55" />
+            <source>Light</source>
+            <translation>Светлая</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_form.cpp" line="55" />
+            <source>Dark</source>
+            <translation>Тёмная</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_form.cpp" line="63" />
+            <source>This palette has only a dark variant.</source>
+            <translation>У этой палитры только тёмный вариант.</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_form.cpp" line="63" />
+            <source>This palette has only a light variant.</source>
+            <translation>У этой палитры только светлый вариант.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ui::SettingsWindow</name>
+        <message>
+            <location filename="../src/core/settings_window.cpp" line="28" />
+            <source>Settings</source>
+            <translation>Настройки</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_window.cpp" line="44" />
+            <source>Sections</source>
+            <translation>Разделы</translation>
+        </message>
+    </context>
 </TS>

@@ -7,7 +7,6 @@
 #include "modules/audio/mixer_window.h"
 #include "modules/audio/osd.h"
 #include "modules/audio/preferences.h"
-#include "modules/audio/settings_section.h"
 #include "modules/audio/sound_view.h"
 
 #include <QApplication>
@@ -50,7 +49,7 @@ int runPopup(int argc, char **argv)
                                     [&audio](const ui::Roles &roles, QWidget *parent) -> popup::Page * {
                                         return new popup::SoundView(audio, roles, parent);
                                     },
-                                    addSettingsSection});
+                                    QStringLiteral("audio")});
     QObject::connect(&server, &QLocalServer::newConnection, &window, &QWidget::close);
     window.show();
     window.setFocus();

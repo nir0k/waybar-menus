@@ -41,6 +41,10 @@ struct Process {
 /// How alarming a value is.
 enum class Severity { Normal, Warning, Critical };
 
+/// Returns the resources the bar shows, in the order of the example configuration: "cpu", "gpu",
+/// "memory" and "disk". A GPU needs to be present, and if nothing would be left the processor
+/// load stays, because the popup opens from the bar.
+QList<QByteArray> barResources(bool cpu, bool gpu, bool memory, bool disk, bool gpuPresent);
 /// Reads /proc/stat: the first entry is all processors together, the rest one per processor.
 QList<CpuTimes> parseCpuTimes(const QByteArray &stat);
 /// Returns the busy share between two readings, rounded to a percentage from 0 to 100.

@@ -88,6 +88,23 @@ Page::Page(const ui::Roles &roles, QWidget *parent) : popup::Page(parent), m_rol
     memory->addStretch(1);
     columns->addWidget(memory->parentWidget(), 1);
 
+    m_gpuPath = findGpu();
+    if (!m_gpuPath.isEmpty()) {
+        QVBoxLayout *gpu = card(tr("GPU"), m_gpu);
+        gpu->addWidget(muted(tr("Last 5 minutes"), gpu->parentWidget()));
+        m_gpuChart = new HistoryChart(roles, this);
+        m_gpuChart->setAccessibleName(tr("GPU load, last 5 minutes"));
+        gpu->addWidget(m_gpuChart);
+        m_vramDetail = muted(QString(), this);
+        m_vramDetail->setWordWrap(true);
+        gpu->addWidget(m_vramDetail);
+        m_vramBar = new UsageBar(roles, this);
+        m_vramBar->setAccessibleName(tr("Video memory in use"));
+        gpu->addWidget(m_vramBar);
+        gpu->addStretch(1);
+        columns->addWidget(gpu->parentWidget(), 1);
+    }
+
     QVBoxLayout *disks = card(tr("Disks"), m_diskSummary);
     m_disks = new QVBoxLayout;
     m_disks->setSpacing(ui::rem(0.4));
@@ -177,6 +194,24 @@ void Page::refresh()
                             + tr("Available %1 · swap %2 of %3").arg(core::bytes(info.available),
                                                                      core::bytes(info.swapTotal - info.swapFree),
                                                                      core::bytes(info.swapTotal)));
+
+    if (m_gpu) {
+        const int busy = state.history.isEmpty() ? -1 : state.history.constLast().gpu;
+        grade(m_gpu, busy < 0 ? QStringLiteral("—") : QStringLiteral("%1%").arg(busy),
+              loadSeverity(busy, preferences.gpuWarning, preferences.gpuCritical));
+        QList<double> gpu;
+        for (const Sample &sample : state.history)
+            gpu.append(qMax(0, sample.gpu));
+        m_gpuChart->setValues(times, gpu);
+        const qint64 total = readNumber(m_gpuPath + QStringLiteral("/mem_info_vram_total"));
+        const qint64 taken = readNumber(m_gpuPath + QStringLiteral("/mem_info_vram_used"));
+        const bool known = total > 0 && taken >= 0;
+        m_vramDetail->setText(known ? tr("Video memory: %1 of %2").arg(core::bytes(taken), core::bytes(total))
+                                    : tr("Video memory is not reported"));
+        m_vramBar->setVisible(known);
+        if (known)
+            m_vramBar->setValues(static_cast<int>(100 * taken / total), m_roles.primary);
+    }
 
     refreshDisks();
     const Top top = m_processes.sample(kTopCount);

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QByteArray>
 #include <QTranslator>
 
 class QCoreApplication;
@@ -21,7 +22,7 @@ private:
 };
 
 /// Makes `server` the single instance of a popup or window. Returns false if one is already
-/// running under that name; it has then been connected to.
-bool claimInstance(QLocalServer &server, const QString &name);
+/// running under that name; it has then been connected to and sent the message.
+bool claimInstance(QLocalServer &server, const QString &name, const QByteArray &message = {});
 
 }  // namespace core

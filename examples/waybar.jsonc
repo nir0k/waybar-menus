@@ -24,14 +24,20 @@
   },
 
   // The system block; add "group/system" to one of modules-left/center/right as well.
+  // Keep this order: the dividers are drawn for it. A hidden or absent item takes no room.
   "group/system": {
     "orientation": "horizontal",
-    "modules": ["custom/system-cpu", "custom/system-separator1", "custom/system-memory", "custom/system-separator2", "custom/system-disk"]
+    "modules": ["custom/system-cpu", "custom/system-gpu", "custom/system-memory", "custom/system-disk"]
   },
-  "custom/system-separator1": { "format": "|", "tooltip": false },
-  "custom/system-separator2": { "format": "|", "tooltip": false },
   "custom/system-cpu": {
     "exec": "~/.local/bin/waybar-menus system status cpu",
+    "return-type": "json",
+    "restart-interval": 5,
+    "exec-on-event": false,
+    "on-click": "~/.local/bin/waybar-menus system popup"
+  },
+  "custom/system-gpu": {
+    "exec": "~/.local/bin/waybar-menus system status gpu",
     "return-type": "json",
     "restart-interval": 5,
     "exec-on-event": false,

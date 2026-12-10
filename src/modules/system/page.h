@@ -53,6 +53,12 @@ private:
 
     ui::Roles m_roles;
     ProcessWatch m_processes;
+    /// Sysfs directory of the GPU; empty without a supported one, and then there is no card.
+    QString m_gpuPath;
+    QLabel *m_gpu = nullptr;
+    HistoryChart *m_gpuChart = nullptr;
+    QLabel *m_vramDetail = nullptr;
+    UsageBar *m_vramBar = nullptr;
     QTimer m_timer;
     QLabel *m_cpu = nullptr;
     QLabel *m_memory = nullptr;

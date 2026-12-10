@@ -5,6 +5,8 @@
 #include <QComboBox>
 #include <QLabel>
 
+class QTabBar;
+
 namespace ui {
 
 /// An outlined group whose small caption sits in a gap of the top border, as the label of an
@@ -69,5 +71,10 @@ private:
 
     QString m_text;
 };
+
+/// Puts a widget in the middle of a row and keeps it from growing beyond `width`.
+QWidget *centred(QWidget *column, int width, QWidget *parent);
+/// Lets Ctrl+Tab, Ctrl+Page Down and their reverses switch the tabs from anywhere in `window`.
+void addTabShortcuts(QTabBar *tabs, QWidget *window);
 
 }  // namespace ui

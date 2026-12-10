@@ -13,7 +13,6 @@ class QApplication;
 namespace popup {
 
 class Page;
-class SettingsView;
 
 /// What a module puts into the popup.
 struct Content {
@@ -21,9 +20,9 @@ struct Content {
     QString title;
     /// Creates the main page.
     std::function<Page *(const ui::Roles &, QWidget *)> page;
-    /// Adds the module's section to the settings page.
-    std::function<void(SettingsView &)> settings;
-    /// Width of the card in rem; a wide one shows the settings sections side by side.
+    /// Tab of the settings window the gear opens.
+    QString settingsTab;
+    /// Width of the card in rem.
     int width = 24;
 };
 
@@ -39,7 +38,7 @@ public:
 protected:
     /// Closes on a press outside the card.
     void mousePressEvent(QMouseEvent *event) override;
-    /// Goes back from the settings or closes on Escape.
+    /// Closes on Escape.
     void keyPressEvent(QKeyEvent *event) override;
     /// Keeps the card at its place when the surface is configured.
     void resizeEvent(QResizeEvent *event) override;
@@ -47,17 +46,15 @@ protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
-    /// Applies the theme and rebuilds both pages, opening the given one.
-    void build(bool showSettings);
+    /// Applies the theme and creates the page.
+    void build();
     /// Sizes the card to its content and puts it at the configured place.
     void place();
 
     QApplication &m_app;
     Content m_content;
     QFrame *m_card;
-    QWidget *m_pages = nullptr;
     Page *m_page = nullptr;
-    SettingsView *m_settings = nullptr;
     /// Room taken by bars on each edge of the output.
     QMargins m_reserved{0, 32, 0, 0};
 };

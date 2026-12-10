@@ -7,11 +7,13 @@
 
 namespace audio {
 
-/// Adds the audio section to the settings page of the popup.
-void addSettingsSection(popup::SettingsView &view)
+namespace {
+
+/// Fills the form with the audio preferences.
+void build(ui::SettingsForm &view)
 {
     const Preferences stored = loadPreferences();
-    QVBoxLayout *section = view.addSection(QCoreApplication::translate("audio::Settings", "Audio"));
+    QVBoxLayout *section = view.addSection();
     view.addChoice(section, QCoreApplication::translate("audio::Settings", "Speaker in the bar"),
                    {QCoreApplication::translate("audio::Settings", "Icon and percent"),
                     QCoreApplication::translate("audio::Settings", "Icon only")},
@@ -35,6 +37,14 @@ void addSettingsSection(popup::SettingsView &view)
                        p.feedback = i == 0;
                        savePreferences(p);
                    });
+}
+
+}  // namespace
+
+/// Returns the "Sound" tab.
+ui::SettingsTab settingsTab()
+{
+    return {"audio", [] { return QCoreApplication::translate("audio::Settings", "Sound"); }, build};
 }
 
 }  // namespace audio

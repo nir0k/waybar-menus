@@ -1,6 +1,7 @@
 #include "modules/system/sampler.h"
 
 #include <QDataStream>
+#include <QDir>
 #include <QFile>
 #include <QLockFile>
 #include <QSaveFile>
@@ -45,7 +46,7 @@ State load(const QString &path)
         return {};
     for (quint32 i = 0; i < samples; ++i) {
         Sample s;
-        in >> s.time >> s.cpu >> s.memory;
+        in >> s.time >> s.cpu >> s.memory >> s.gpu;
         state.history.append(s);
     }
     return in.status() == QDataStream::Ok ? state : State{};
@@ -63,7 +64,7 @@ void save(const QString &path, const State &state)
         out << times.busy << times.total;
     out << state.threads << static_cast<quint32>(state.history.size());
     for (const Sample &s : state.history)
-        out << s.time << s.cpu << s.memory;
+        out << s.time << s.cpu << s.memory << s.gpu;
     file.commit();
 }
 
@@ -84,6 +85,34 @@ QByteArray readFile(const QString &path)
     return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
 }
 
+/// Looks for cards that expose their load; connectors are skipped by name.
+QString findGpu(const QString &drm)
+{
+    QString best;
+    qint64 most = -2;
+    for (const QString &name : QDir(drm).entryList({QStringLiteral("card*")}, QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
+        if (name.contains(QLatin1Char('-')))
+            continue;
+        const QString device = drm + QLatin1Char('/') + name + QStringLiteral("/device");
+        if (!QFile::exists(device + QStringLiteral("/gpu_busy_percent")))
+            continue;
+        const qint64 memory = readNumber(device + QStringLiteral("/mem_info_vram_total"));
+        if (memory > most) {
+            most = memory;
+            best = device;
+        }
+    }
+    return best;
+}
+
+/// Reads one number.
+qint64 readNumber(const QString &path)
+{
+    bool ok = false;
+    const qint64 value = readFile(path).trimmed().toLongLong(&ok);
+    return ok ? value : -1;
+}
+
 /// Intervals are counted from boot, so every process agrees on them.
 bool sampleDue(const State &state, qint64 time)
 {
@@ -92,9 +121,9 @@ bool sampleDue(const State &state, qint64 time)
 }
 
 /// Turns counters into loads against the previous sample.
-void addSample(State &state, qint64 time, const QList<CpuTimes> &cpu, int memory)
+void addSample(State &state, qint64 time, const QList<CpuTimes> &cpu, int memory, int gpu)
 {
-    Sample sample{time, 0, memory};
+    Sample sample{time, 0, memory, gpu};
     state.threads.clear();
     if (cpu.size() == state.cpu.size() && !cpu.isEmpty()) {
         sample.cpu = cpuPercent(state.cpu[0], cpu[0]);
@@ -123,7 +152,9 @@ State refresh()
         state.cpu = readCpu();
         QThread::msleep(250);
     }
-    addSample(state, now(), readCpu(), memoryPercent(parseMemory(readFile(QStringLiteral("/proc/meminfo")))));
+    const QString gpu = findGpu();
+    addSample(state, now(), readCpu(), memoryPercent(parseMemory(readFile(QStringLiteral("/proc/meminfo")))),
+              gpu.isEmpty() ? -1 : static_cast<int>(readNumber(gpu + QStringLiteral("/gpu_busy_percent"))));
     save(path, state);
     return state;
 }

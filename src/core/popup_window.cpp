@@ -1,6 +1,5 @@
 #include "core/popup_window.h"
 
-#include "core/settings_view.h"
 #include "core/popup_page.h"
 #include "core/settings.h"
 
@@ -97,65 +96,30 @@ PopupWindow::PopupWindow(QApplication &app, Content content) : m_app(app), m_con
     auto *layout = new QVBoxLayout(m_card);
     layout->setContentsMargins(ui::rem(), ui::rem(0.8), ui::rem(), ui::rem());
     m_card->installEventFilter(this);
-    build(false);
+    build();
 }
 
-/// Applies the theme and rebuilds both pages, opening the given one.
-void PopupWindow::build(bool showSettings)
+/// Applies the theme and creates the page.
+void PopupWindow::build()
 {
     const ui::Roles roles = ui::roles(settings::load());
     ui::applyTheme(m_app, roles);
-
-    // A choice on the settings page rebuilds it; keep the keyboard where it was.
-    QString focused;
-    if (const QWidget *widget = QApplication::focusWidget(); widget && m_pages && m_pages->isAncestorOf(widget))
-        focused = widget->accessibleName();
-
-    // The pages are replaced from a signal of one of their own widgets, so delete them later.
-    if (m_pages) {
-        m_pages->hide();
-        m_card->layout()->removeWidget(m_pages);
-        m_pages->deleteLater();
-    }
-    m_pages = new QWidget(m_card);
-    auto *layout = new QVBoxLayout(m_pages);
-    layout->setContentsMargins(0, 0, 0, 0);
-    m_page = m_content.page(roles, m_pages);
-    m_settings = new SettingsView(roles, m_content.width > 24, m_pages);
-    m_content.settings(*m_settings);
-    layout->addWidget(m_page);
-    layout->addWidget(m_settings);
-    m_page->setVisible(!showSettings);
-    m_settings->setVisible(showSettings);
-    m_card->layout()->addWidget(m_pages);
-    m_pages->show();
-    if (!focused.isEmpty()) {
-        QWidget *page = showSettings ? static_cast<QWidget *>(m_settings) : m_page;
-        for (QWidget *widget : page->findChildren<QWidget *>()) {
-            if (widget->accessibleName() == focused)
-                widget->setFocus(Qt::TabFocusReason);
-        }
-    }
-
-    const auto showPage = [this](bool settingsPage) {
-        m_page->setVisible(!settingsPage);
-        m_settings->setVisible(settingsPage);
-        place();
-    };
-    connect(m_page, &Page::settingsRequested, this, [showPage] { showPage(true); });
-    connect(m_settings, &SettingsView::backRequested, this, [showPage] { showPage(false); });
+    m_page = m_content.page(roles, m_card);
+    m_card->layout()->addWidget(m_page);
+    connect(m_page, &Page::settingsRequested, this, [this] {
+        QProcess::startDetached(QCoreApplication::applicationFilePath(), {QStringLiteral("settings"), m_content.settingsTab});
+        close();
+    });
     connect(m_page, &Page::closeRequested, this, &QWidget::close);
-    connect(m_settings, &SettingsView::closeRequested, this, &QWidget::close);
-    connect(m_settings, &SettingsView::preferencesChanged, this, [this] { build(true); }, Qt::QueuedConnection);
     place();
 }
 
 /// Sizes the card to its content and puts it at the configured place.
 void PopupWindow::place()
 {
-    if (!m_pages)
+    if (!m_page)
         return;
-    m_pages->layout()->activate();
+    m_page->layout()->activate();
     m_card->layout()->activate();
     const int height = std::min(m_card->sizeHint().height(), this->height() - m_reserved.top() - m_reserved.bottom());
     m_card->resize(m_card->width(), height);
@@ -179,17 +143,11 @@ void PopupWindow::mousePressEvent(QMouseEvent *event)
         close();
 }
 
-/// Goes back from the settings or closes on Escape.
+/// Closes on Escape.
 void PopupWindow::keyPressEvent(QKeyEvent *event)
 {
     if (event->key() != Qt::Key_Escape) {
         QWidget::keyPressEvent(event);
-        return;
-    }
-    if (m_settings->isVisible()) {
-        m_settings->hide();
-        m_page->show();
-        place();
         return;
     }
     close();

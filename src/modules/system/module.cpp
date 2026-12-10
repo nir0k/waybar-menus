@@ -4,7 +4,7 @@
 #include "core/popup_window.h"
 #include "modules/system/bar.h"
 #include "modules/system/page.h"
-#include "modules/system/settings_section.h"
+#include "modules/system/sampler.h"
 
 #include <QApplication>
 #include <QLocalServer>
@@ -28,7 +28,8 @@ int runPopup(int argc, char **argv)
                                     [](const ui::Roles &roles, QWidget *parent) -> popup::Page * {
                                         return new Page(roles, parent);
                                     },
-                                    addSettingsSection, 46});
+                                    // A third card for the GPU needs a wider popup.
+                                    QStringLiteral("system"), findGpu().isEmpty() ? 46 : 66});
     QObject::connect(&server, &QLocalServer::newConnection, &window, &QWidget::close);
     window.show();
     window.setFocus();
@@ -49,7 +50,7 @@ int run(int argc, char **argv, const QByteArray &command, const QByteArray &argu
 
     if (command == "export-bar-icons")
         return exportBarIcons() ? 0 : 1;
-    if (command == "status" && (argument == "cpu" || argument == "memory" || argument == "disk"))
+    if (command == "status" && (argument == "cpu" || argument == "gpu" || argument == "memory" || argument == "disk"))
         return followStatus(argument);
     return 2;
 }

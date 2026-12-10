@@ -50,4 +50,7 @@ status=0
 status=0
 "$work/bin/waybar-menus" popup 2>"$work/err" || status=$?
 [[ $status == 2 ]] && grep -q '^Usage: waybar-menus audio popup' "$work/err" || fail "a command without a module is rejected"
+status=0
+"$work/bin/waybar-menus" settings nonsense 2>"$work/err" || status=$?
+[[ $status == 2 ]] && grep -q 'waybar-menus settings' "$work/err" || fail "an unknown settings tab is rejected"
 echo "PASS"

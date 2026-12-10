@@ -40,7 +40,7 @@ SoundView::SoundView(audio::AudioService &audio, const ui::Roles &roles, QWidget
         header->addWidget(button);
         return button;
     };
-    connect(headerButton(QStringLiteral("Settings"), tr("Popup settings")), &QToolButton::clicked,
+    connect(headerButton(QStringLiteral("Settings"), tr("Settings")), &QToolButton::clicked,
             this, &SoundView::settingsRequested);
     connect(headerButton(QStringLiteral("Close"), tr("Close")), &QToolButton::clicked, this, &SoundView::closeRequested);
     layout->addLayout(header);

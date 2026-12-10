@@ -24,7 +24,6 @@
 #include <QKeyEvent>
 #include <QScrollBar>
 #include <QSet>
-#include <QShortcut>
 #include <QStackedWidget>
 #include <QStandardItemModel>
 #include <QTabBar>
@@ -152,19 +151,6 @@ QLabel *note(const QString &text, QWidget *parent)
     return label;
 }
 
-/// Puts a widget in the middle of a row and keeps it from growing beyond a readable width.
-QWidget *centred(QWidget *column, QWidget *parent)
-{
-    auto *row = new QWidget(parent);
-    auto *layout = new QHBoxLayout(row);
-    layout->setContentsMargins(0, 0, 0, 0);
-    column->setMaximumWidth(ui::rem(52));
-    layout->addStretch(1);
-    layout->addWidget(column, 100);
-    layout->addStretch(1);
-    return row;
-}
-
 }  // namespace
 
 /// Builds the window and keeps it in step with the sound server and the settings.
@@ -204,7 +190,7 @@ MixerWindow::MixerWindow(QApplication &app, audio::AudioService &audio)
     top->addWidget(m_tabs);
     top->addStretch(1);
     top->addWidget(m_reset);
-    layout->addWidget(centred(header, this));
+    layout->addWidget(ui::centred(header, ui::rem(52), this));
     connect(m_reset, &QPushButton::clicked, this, [this] { m_audio.resetApplications(); });
 
     m_pages = new QStackedWidget(this);
@@ -222,18 +208,7 @@ MixerWindow::MixerWindow(QApplication &app, audio::AudioService &audio)
         m_reset->setVisible(tab == ApplicationsTab);
         updateMeters();
     });
-    // The usual shortcuts switch tabs from anywhere in the window.
-    const auto step = [this](int by) {
-        m_tabs->setCurrentIndex((m_tabs->currentIndex() + by + m_tabs->count()) % m_tabs->count());
-    };
-    for (const auto &[keys, by] : {std::pair{QKeySequence(Qt::CTRL | Qt::Key_Tab), 1},
-                                   std::pair{QKeySequence(Qt::CTRL | Qt::Key_PageDown), 1},
-                                   std::pair{QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Backtab), -1},
-                                   // Wayland reports the key as Tab or Backtab depending on the layout.
-                                   std::pair{QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Tab), -1},
-                                   std::pair{QKeySequence(Qt::CTRL | Qt::Key_PageUp), -1}}) {
-        connect(new QShortcut(keys, this), &QShortcut::activated, this, [step, by] { step(by); });
-    }
+    ui::addTabShortcuts(m_tabs, this);
 
     connect(&audio, &audio::AudioService::changed, this, &MixerWindow::refresh);
     // The popup may change the palette while this window is open.
@@ -341,7 +316,7 @@ QVBoxLayout *MixerWindow::newPage(int tab)
     layout->setContentsMargins(ui::rem(), ui::rem(0.8), ui::rem(), ui::rem());
     layout->setSpacing(ui::rem(0.6));
     layout->setAlignment(Qt::AlignTop);
-    page->setWidget(centred(column, nullptr));
+    page->setWidget(ui::centred(column, ui::rem(52), nullptr));
     // The range is known only after layout, so the position is restored then.
     QTimer::singleShot(0, page, [page, position] { page->verticalScrollBar()->setValue(position); });
     return layout;

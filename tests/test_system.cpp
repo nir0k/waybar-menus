@@ -1,6 +1,9 @@
 #include "modules/system/sampler.h"
 #include "modules/system/stats.h"
 
+#include <QDir>
+#include <QFileInfo>
+#include <QTemporaryDir>
 #include <QTest>
 
 /// Checks the parsing, arithmetic and history of the system module.
@@ -42,6 +45,35 @@ private slots:
         QCOMPARE(sys::parseMounts(mounts, true).size(), 4);
         QCOMPARE(sys::freePercent(1000, 259), 25);
         QCOMPARE(sys::freePercent(0, 0), -1);
+    }
+
+    /// Hidden or absent items leave the bar; one always stays.
+    void bar()
+    {
+        QCOMPARE(sys::barResources(true, true, true, true, true), (QList<QByteArray>{"cpu", "gpu", "memory", "disk"}));
+        QCOMPARE(sys::barResources(false, true, false, true, false), (QList<QByteArray>{"disk"}));
+        QCOMPARE(sys::barResources(false, true, false, false, false), (QList<QByteArray>{"cpu"}));
+    }
+
+    /// The card with the most video memory that reports its load is taken.
+    void gpu()
+    {
+        QTemporaryDir drm;
+        const auto write = [&](const QString &name, const QByteArray &content) {
+            QDir(drm.path()).mkpath(QFileInfo(name).path());
+            QFile file(drm.filePath(name));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write(content);
+        };
+        QCOMPARE(sys::findGpu(drm.path()), QString());
+        write("card0/device/gpu_busy_percent", "1\n");
+        write("card0/device/mem_info_vram_total", "512\n");
+        write("card1/device/gpu_busy_percent", "2\n");
+        write("card1/device/mem_info_vram_total", "8192\n");
+        write("card2/device/mem_info_vram_total", "99999\n");
+        QCOMPARE(sys::findGpu(drm.path()), drm.filePath("card1/device"));
+        QCOMPARE(sys::readNumber(drm.filePath("card1/device/gpu_busy_percent")), 2);
+        QCOMPARE(sys::readNumber(drm.filePath("missing")), -1);
     }
 
     /// A process name may contain blanks and brackets.

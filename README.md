@@ -38,6 +38,18 @@ At run time:
 - Optional: `pavucontrol`, started by the "System sound settings" button.
 - Optional, for the Bluetooth script: `pactl` (Fedora package `pulseaudio-utils`) and `flock` (`util-linux`).
 
+## Install the RPM
+
+The [releases page](https://github.com/nir0k/waybar-audio-control/releases) has a package built for Fedora 44 on x86_64. It is not signed and does not update by itself.
+
+```sh
+sudo dnf install https://github.com/nir0k/waybar-audio-control/releases/download/v0.1.0/waybar-audio-control-0.1.0-1.fc44.x86_64.rpm
+```
+
+The package installs into `/usr`, while the examples and commands below assume a source build in `~/.local`. With the package, replace `~/.local/bin/audio-control` with `audio-control` and take the examples and the Bluetooth script from `/usr/share/audio-control/`. Bar icons are still written to `~/.local/share/audio-control/bar-icons/`. Remove it with `sudo dnf remove waybar-audio-control`.
+
+To build the package yourself, see [`packaging/waybar-audio-control.spec`](packaging/waybar-audio-control.spec).
+
 ## Build, test and install
 
 ```sh

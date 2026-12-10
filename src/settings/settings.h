@@ -23,6 +23,8 @@ struct Preferences {
     QString palette = QStringLiteral("warm");
     /// Whether a volume hint appears after a change made from the bar or the media keys.
     bool osd = true;
+    /// Whether moving a speaker slider plays the volume change sound.
+    bool feedback = true;
 };
 
 /// Returns the configuration directory of the application.

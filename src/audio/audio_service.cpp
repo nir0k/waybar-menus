@@ -1,5 +1,6 @@
 #include "audio/audio_service.h"
 
+#include <PulseAudioQt/Card>
 #include <PulseAudioQt/Client>
 #include <PulseAudioQt/Context>
 #include <PulseAudioQt/Port>
@@ -39,6 +40,8 @@ AudioService::AudioService(QObject *parent) : QObject(parent)
     connect(context, &Context::sinkInputAdded, this, notify);
     connect(context, &Context::sinkInputRemoved, this, notify);
     connect(context, &Context::stateChanged, this, notify);
+    connect(context, &Context::cardAdded, this, notify);
+    connect(context, &Context::cardRemoved, this, notify);
     connect(context->server(), &PulseAudioQt::Server::defaultSinkChanged, this, notify);
     connect(context->server(), &PulseAudioQt::Server::defaultSourceChanged, this, notify);
     watch();
@@ -65,6 +68,10 @@ void AudioService::watch()
         watchDevice(source);
     for (auto *stream : context->sinkInputs())
         watchLevel(stream);
+    for (auto *card : context->cards()) {
+        connect(card, &PulseAudioQt::Card::activeProfileIndexChanged, &m_notify, restart, Qt::UniqueConnection);
+        connect(card, &PulseAudioQt::Card::profilesChanged, &m_notify, restart, Qt::UniqueConnection);
+    }
 }
 
 /// Blocks in a local event loop until the default devices are known or the timeout expires.
@@ -167,6 +174,20 @@ QList<PulseAudioQt::SinkInput *> AudioService::applications() const
             result.append(stream);
     }
     return result;
+}
+
+/// Reports whether a reset would change anything.
+bool AudioService::canResetApplications() const
+{
+    const auto streams = applications();
+    return std::any_of(streams.begin(), streams.end(), [](const auto *stream) { return level(stream) != core::kDefaultLevel; });
+}
+
+/// Gives every application stream the default level.
+void AudioService::resetApplications()
+{
+    for (auto *stream : applications())
+        apply(stream, core::kDefaultLevel);
 }
 
 /// Returns the level of a device or stream.

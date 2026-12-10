@@ -4,9 +4,11 @@ Speaker and microphone control for [Waybar](https://github.com/Alexays/Waybar) o
 
 ![Bar modules](docs/screenshots/bar.png)
 
-| Popup | Settings |
+| Popup | Popup settings |
 | --- | --- |
 | ![Popup](docs/screenshots/popup.png) | ![Settings](docs/screenshots/settings.png) |
+
+![Sound settings window](docs/screenshots/sound-settings.png)
 
 ![Volume notification](docs/screenshots/notification.png)
 
@@ -16,6 +18,10 @@ Speaker and microphone control for [Waybar](https://github.com/Alexays/Waybar) o
 - A click on either module opens the popup. A click outside it, Escape, the close button or a second click on the module closes it.
 - The popup has a slider and a mute button for the speaker, the microphone and each application that is playing. A click on a slider's track jumps to that point.
 - Choosing a device makes it the default and moves the streams that are already running. A device with several ports is listed once per port; a port with nothing plugged in is shown but cannot be selected.
+- The reset button next to "Applications" returns every application to 100 % and unmutes it; devices are not changed.
+- The "Sound settings" window has three tabs. "Output" and "Input" show every device with its volume, mute, default choice, port and card profile (for example the Bluetooth codec or headset mode, or Pro Audio); inputs also have a live level meter, and the window records from the inputs only while the "Input" tab is on screen. Devices with nothing plugged in are dimmed, marked "Not connected" and listed last. "Applications" holds the volume of every application and the "Reset levels" button. The window replaces `pavucontrol` for these tasks. Ctrl+Tab switches tabs.
+- Releasing or clicking a speaker slider in the popup or the window, or adjusting it with the keyboard or wheel, plays the desktop theme's volume sound on that output. It can be switched off. Scrolling on the bar and the media keys stay silent.
+- In a list that can be scrolled (the sound settings window, a long application list in the popup) the wheel scrolls the list and does not change the slider under the pointer.
 - The controls stop at 100 %. Reaching 0 % mutes; raising the volume or unmuting restores sound.
 - A volume or mute change made from the bar or the media keys sends a desktop notification with a progress bar that replaces the previous one. Without a notification service the program shows its own hint instead. Nothing is shown while the popup is open, and the notification can be switched off.
 - Optionally, a Bluetooth headset becomes the default output and input once, when it connects. A choice you make afterwards is kept (see [Known limitations](#known-limitations)).
@@ -25,17 +31,17 @@ Speaker and microphone control for [Waybar](https://github.com/Alexays/Waybar) o
 
 Tested on Fedora 44 with Sway 1.11, Waybar 0.15 and PipeWire with `pipewire-pulse` and WirePlumber. Other distributions, compositors and sound servers have not been tested.
 
-To build you need a C++20 compiler, CMake 3.28 or newer, Ninja, Qt 6.8 or newer (Base, Svg, Tools), layer-shell-qt 6 and pulseaudio-qt 1.6 or newer. On Fedora:
+To build you need a C++20 compiler, CMake 3.28 or newer, Ninja, Qt 6.8 or newer (Base, Svg, Tools), layer-shell-qt 6, pulseaudio-qt 1.6 or newer, libpulse and libcanberra. On Fedora:
 
 ```sh
-sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtsvg-devel qt6-qttools-devel qt6-linguist layer-shell-qt-devel pulseaudio-qt-qt6-devel
+sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtsvg-devel qt6-qttools-devel qt6-linguist layer-shell-qt-devel pulseaudio-qt-qt6-devel pulseaudio-libs-devel libcanberra-devel
 ```
 
 At run time:
 
 - A [Nerd Font](https://www.nerdfonts.com/) for the default bar icons, for example FiraCode Nerd Font or Symbols Nerd Font. Without one, choose the built-in bar icons in the settings.
 - Optional: a notification service such as dunst or mako, for the volume notifications.
-- Optional: `pavucontrol`, started by the "System sound settings" button.
+- Optional: a sound theme such as `sound-theme-freedesktop`, for the volume change sound.
 - Optional, for the Bluetooth script: `pactl` (Fedora package `pulseaudio-utils`) and `flock` (`util-linux`).
 
 ## Install the RPM
@@ -43,7 +49,7 @@ At run time:
 The [releases page](https://github.com/nir0k/waybar-audio-control/releases) has a package built for Fedora 44 on x86_64. It is not signed and does not update by itself.
 
 ```sh
-sudo dnf install https://github.com/nir0k/waybar-audio-control/releases/download/v0.1.0/waybar-audio-control-0.1.0-1.fc44.x86_64.rpm
+sudo dnf install https://github.com/nir0k/waybar-audio-control/releases/download/v0.2.0/waybar-audio-control-0.2.0-1.fc44.x86_64.rpm
 ```
 
 The package installs into `/usr`, while the examples and commands below assume a source build in `~/.local`. With the package, replace `~/.local/bin/audio-control` with `audio-control` and take the examples and the Bluetooth script from `/usr/share/audio-control/`. Bar icons are still written to `~/.local/share/audio-control/bar-icons/`. Remove it with `sudo dnf remove waybar-audio-control`.
@@ -121,6 +127,7 @@ The look in the screenshot comes from these `dunstrc` settings:
 
 ```
 audio-control popup                 open the popup, or close the open one
+audio-control mixer                 open the sound settings window, or focus the open one
 audio-control status output|input   print Waybar JSON and follow changes
 audio-control volume up|down        change the default output by 5 %
 audio-control mute output|input     toggle mute of the default device
@@ -137,6 +144,7 @@ Preferences are edited on the settings page of the popup and stored in `~/.confi
 | Speaker in the bar | `bar/speaker` | `icon-percent`, `icon` |
 | Bar icons: Nerd Font or Built-in | `bar/icons` | `current` (Nerd Font), `design-system` (built-in) |
 | Volume notification | `osd/enabled` | `true`, `false` |
+| Slider volume sound | `sound/feedback` | `true`, `false` |
 | Palette | `popup/palette` | `warm`, `github`, `github-dimmed`, `monokai` |
 | Mode | `popup/theme` | `system`, `light`, `dark` |
 
@@ -144,7 +152,7 @@ The popup position also applies to the program's own hint, but not to notificati
 
 ### Custom icons
 
-To replace an icon without rebuilding, put an SVG with the same name into `~/.config/audio-control/icons/`: `VolumeMuted`, `VolumeLow`, `VolumeMedium`, `VolumeHigh`, `Microphone`, `MicrophoneMuted`, `Settings`, `ChevronDown`, `ChevronRight`, `Close` or `Back`. `currentColor` in the file is replaced with the colour in use. The popup picks the files up the next time it opens, and the built-in bar icons are regenerated when Waybar restarts. Notification icons are cached until you log out.
+To replace an icon without rebuilding, put an SVG with the same name into `~/.config/audio-control/icons/`: `VolumeMuted`, `VolumeLow`, `VolumeMedium`, `VolumeHigh`, `Microphone`, `MicrophoneMuted`, `Settings`, `ChevronDown`, `ChevronRight`, `Close`, `Back` or `Reset`. `currentColor` in the file is replaced with the colour in use. The popup picks the files up the next time it opens, and the built-in bar icons are regenerated when Waybar restarts. Notification icons are cached until you log out.
 
 ## Troubleshooting
 
@@ -167,6 +175,8 @@ rm -rf ~/.local/share/audio-control ~/.local/share/licenses/audio-control ~/.con
 
 ## Known limitations
 
+- WirePlumber switches a Bluetooth headset back from a headset (HSP/HFP) profile to A2DP shortly after it is chosen if no application is recording. This happens with any mixer; the behaviour is controlled by the WirePlumber setting `bluetooth.autoswitch-to-headset-profile`.
+- The sound settings window has no channel balance and no choice of device per application.
 - The Bluetooth behaviour is covered by a test with a simulated sound server only. It has not been verified with real Bluetooth hardware, including switching between the music and headset profiles.
 - The Waybar tooltip is drawn over the top of the popup while the pointer stays on the module.
 - Enter does not press the buttons of the popup; use Space or the mouse.

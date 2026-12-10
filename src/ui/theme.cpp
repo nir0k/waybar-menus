@@ -103,6 +103,7 @@ QToolButton:focus { border-color: %primary; }
 QPushButton { outline: none; background: %surface; color: %onSurface; border: 1px solid %outline; border-radius: 6px; padding: 6px 12px; }
 QPushButton:hover { background: %raised; }
 QPushButton:focus { border-color: %primary; }
+QPushButton:disabled { color: %muted; border-color: %outlineVariant; background: %surface; }
 QPushButton#disclosure { background: transparent; border: 1px solid transparent; text-align: left; font-weight: 600; padding: 6px 4px; }
 QPushButton#disclosure:hover { background: %raised; }
 QPushButton#disclosure:focus { border-color: %primary; }
@@ -129,16 +130,38 @@ QToolButton[mute="on"] { background: %surface; border-color: %outline; }
 QToolButton[mute]:hover { background: %raised; border-color: %primary; }
 QToolButton[mute]:focus { border-color: %onSurface; }
 QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; border: none; }
+QScrollArea > QWidget > QWidget > QWidget { background: transparent; }
+QTabBar { background: transparent; outline: 0; }
+QTabBar::tab { background: transparent; color: %muted; font-weight: 600; border: none; border-bottom: 2px solid transparent; padding: 8px 12px; }
+QTabBar::tab:hover { background: %raised; color: %onSurface; }
+QTabBar::tab:selected { color: %onSurface; border-bottom-color: %primary; }
+QTabBar::tab:focus { background: %container; }
+QFrame[dim="true"] { background: transparent; border-style: dashed; }
+QFrame[dim="true"] QLabel { color: %muted; }
+QFrame[dim="true"] QSlider::sub-page:horizontal { background: %outline; }
+QFrame[dim="true"] QSlider::handle:horizontal { background: %outline; border-color: %outline; }
+QFrame[dim="true"] QSlider::handle:horizontal:focus { border-color: %onSurface; }
+QSlider[muted="true"]::sub-page:horizontal { background: %outline; }
+QSlider[muted="true"]::handle:horizontal { background: %outline; border-color: %outline; }
+QSlider[muted="true"]::handle:horizontal:focus { border-color: %onSurface; }
+QFrame[dim="true"] QPushButton, QFrame[dim="true"] QComboBox { background: transparent; color: %muted; border-color: %outlineVariant; }
+QFrame[dim="true"] QPushButton:focus, QFrame[dim="true"] QComboBox:focus { border-color: %primary; }
+QFrame[dim="true"] QToolButton[mute] { background: transparent; border-color: %outlineVariant; }
+QFrame[dim="true"] QToolButton[mute]:focus { border-color: %onSurface; }
+QScrollBar:vertical { background: transparent; width: 8px; margin: 0; }
+QScrollBar::handle:vertical { background: %outline; border-radius: 4px; min-height: 24px; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
 )");
     const std::pair<const char *, QString> values[] = {
+        {"%mutedpx", QString::number(rem(0.92)) + "px"},
         {"%background", r.background.name()},     {"%surface", r.surface.name()},
         {"%outlineVariant", r.outlineVariant.name()}, {"%outline", r.outline.name()},
         {"%onSurface", r.onSurface.name()},       {"%muted", r.onSurfaceVariant.name()},
         {"%primary", r.primary.name()},           {"%raised", r.raised.name()},
         {"%container", r.primaryContainer.name()}, {"%sectionpx", QString::number(rem(1.15)) + "px"},
-        {"%mutedpx", QString::number(rem(0.92)) + "px"},
     };
-    // The longer name "%outlineVariant" is listed before "%outline" so it is replaced first.
+    // A longer name is listed before its prefix ("%mutedpx" before "%muted") so it is replaced first.
     for (const auto &[key, value] : values)
         sheet.replace(QLatin1String(key), value);
     app.setStyleSheet(sheet);

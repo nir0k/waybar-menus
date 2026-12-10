@@ -3,9 +3,12 @@
 #include "core/volume.h"
 #include "ui/icons.h"
 
+#include <QKeyEvent>
 #include <QFontMetrics>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QStyle>
 #include <QStyleOptionComboBox>
 #include <QStyleOptionSlider>
@@ -83,6 +86,19 @@ VolumeSlider::VolumeSlider(QWidget *parent) : QSlider(Qt::Horizontal, parent)
     setRange(0, core::kMaxPercent);
     setSingleStep(core::kStep);
     setPageStep(core::kStep * 2);
+
+    // Held keys and quick notches count as one adjustment.
+    m_settle.setSingleShot(true);
+    m_settle.setInterval(300);
+    connect(&m_settle, &QTimer::timeout, this, &VolumeSlider::settled);
+    connect(this, &QSlider::actionTriggered, this, [this] {
+        if (!isSliderDown())
+            m_settle.start();
+    });
+    connect(this, &QSlider::sliderReleased, this, [this] {
+        m_settle.stop();
+        emit settled();
+    });
 }
 
 /// Shows a value from the sound server unless the person is dragging the handle.
@@ -92,6 +108,16 @@ void VolumeSlider::showValue(int percent)
         return;
     const QSignalBlocker blocker(this);
     setValue(percent);
+}
+
+/// Greys the slider through a style property.
+void VolumeSlider::showMuted(bool muted)
+{
+    if (property("muted").toBool() == muted)
+        return;
+    setProperty("muted", muted);
+    style()->unpolish(this);
+    style()->polish(this);
 }
 
 /// Jumps to the clicked point of the track; dragging continues from there.
@@ -114,11 +140,21 @@ void VolumeSlider::mousePressEvent(QMouseEvent *event)
 /// Changes the value by one volume step per notch, accumulating touchpad deltas.
 void VolumeSlider::wheelEvent(QWheelEvent *event)
 {
+    // Scrolling past a slider must not change a level, least of all unmute a microphone.
+    for (QWidget *parent = parentWidget(); parent; parent = parent->parentWidget()) {
+        const auto *area = qobject_cast<QScrollArea *>(parent);
+        if (area && area->verticalScrollBar()->maximum() > 0) {
+            event->ignore();
+            return;
+        }
+    }
     m_wheel += event->angleDelta().y();
     const int notches = m_wheel / QWheelEvent::DefaultDeltasPerStep;
     m_wheel -= notches * QWheelEvent::DefaultDeltasPerStep;
-    if (notches != 0)
+    if (notches != 0) {
         setValue(value() + notches * core::kStep);
+        m_settle.start();
+    }
     event->accept();
 }
 
@@ -152,6 +188,31 @@ void Dropdown::paintEvent(QPaintEvent *)
 void Dropdown::wheelEvent(QWheelEvent *event)
 {
     event->ignore();
+}
+
+/// Turns stepping keys into opening the list, so one stray press never changes a port or profile.
+void Dropdown::keyPressEvent(QKeyEvent *event)
+{
+    switch (event->key()) {
+    case Qt::Key_Up:
+    case Qt::Key_Down:
+    case Qt::Key_Left:
+    case Qt::Key_Right:
+    case Qt::Key_PageUp:
+    case Qt::Key_PageDown:
+    case Qt::Key_Home:
+    case Qt::Key_End:
+        showPopup();
+        return;
+    default:
+        break;
+    }
+    // Typing a letter would also select an item.
+    if (!event->text().isEmpty() && event->text().at(0).isLetterOrNumber()) {
+        event->ignore();
+        return;
+    }
+    QComboBox::keyPressEvent(event);
 }
 
 /// Creates an empty label.

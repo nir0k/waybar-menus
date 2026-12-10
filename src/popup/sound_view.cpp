@@ -1,11 +1,14 @@
 #include "popup/sound_view.h"
 
+#include "audio/feedback.h"
 #include "popup/apps_section.h"
+#include "settings/settings.h"
 #include "ui/icons.h"
 
 #include <PulseAudioQt/Device>
 
 #include <QAbstractItemView>
+#include <QCoreApplication>
 #include <QHBoxLayout>
 #include <QProcess>
 #include <QStandardItemModel>
@@ -45,11 +48,11 @@ SoundView::SoundView(audio::AudioService &audio, const ui::Roles &roles, QWidget
     m_apps = new AppsSection(audio, roles, this);
     layout->addWidget(m_apps);
 
-    auto *system = new QPushButton(tr("System sound settings"), this);
+    auto *system = new QPushButton(tr("Sound settings"), this);
     system->setFocusPolicy(Qt::TabFocus);
     layout->addWidget(system);
     connect(system, &QPushButton::clicked, this, [this] {
-        QProcess::startDetached(QStringLiteral("pavucontrol"), {});
+        QProcess::startDetached(QCoreApplication::applicationFilePath(), {QStringLiteral("mixer")});
         emit closeRequested();
     });
 
@@ -96,6 +99,14 @@ QWidget *SoundView::createChannel(Channel &channel, const QString &title)
         if (auto *device = m_audio.defaultDevice(direction))
             audio::AudioService::apply(device, core::toggleMute(audio::AudioService::level(device)));
     });
+    if (direction == audio::Direction::Output) {
+        ui::VolumeSlider *slider = channel.slider;
+        connect(slider, &ui::VolumeSlider::settled, this, [this, slider] {
+            const auto *device = m_audio.defaultDevice(audio::Direction::Output);
+            if (device && !device->isMuted() && slider->value() > 0 && settings::load().feedback)
+                audio::playVolumeFeedback(device->name());
+        });
+    }
     ui::Dropdown *devices = channel.devices;
     connect(devices, &QComboBox::activated, this, [this, direction, devices](int index) {
         // The list is read again because the objects shown may be gone by now. Items are matched by
@@ -127,6 +138,7 @@ void SoundView::refresh(Channel &channel)
     channel.mute->showState(output ? ui::speakerGlyph(level) : ui::microphoneGlyph(level), level.muted, action);
     channel.slider->setEnabled(device);
     channel.slider->showValue(level.percent);
+    channel.slider->showMuted(level.muted);
     channel.percent->setText(tr("%1%").arg(level.percent));
 
     // Rebuilding an open list would close it under the pointer.

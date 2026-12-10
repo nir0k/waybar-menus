@@ -5,6 +5,7 @@
 #include <QComboBox>
 #include <QLabel>
 #include <QSlider>
+#include <QTimer>
 #include <QToolButton>
 
 namespace ui {
@@ -44,7 +45,8 @@ private:
     Roles m_roles;
 };
 
-/// A 0–100 horizontal slider that moves by the volume step per wheel notch.
+/// A 0–100 horizontal slider that moves by the volume step per wheel notch. In a list that can
+/// be scrolled the wheel scrolls the list instead.
 class VolumeSlider : public QSlider {
     Q_OBJECT
 
@@ -53,15 +55,24 @@ public:
     explicit VolumeSlider(QWidget *parent = nullptr);
     /// Shows a value from the sound server unless the person is dragging the handle.
     void showValue(int percent);
+    /// Greys the slider of a muted device or stream; it stays operable.
+    void showMuted(bool muted);
+
+signals:
+    /// The person finished an adjustment: on releasing the mouse, or shortly after the last
+    /// key press or wheel notch.
+    void settled();
 
 protected:
     /// Jumps to the clicked point of the track; dragging continues from there.
     void mousePressEvent(QMouseEvent *event) override;
-    /// Changes the value by one volume step per notch, accumulating touchpad deltas.
+    /// Changes the value by one volume step per notch, accumulating touchpad deltas, or passes
+    /// the wheel on when a surrounding list scrolls.
     void wheelEvent(QWheelEvent *event) override;
 
 private:
     int m_wheel = 0;
+    QTimer m_settle;
 };
 
 /// A drop-down that draws the chevron icon and ignores the wheel, so scrolling over
@@ -78,6 +89,8 @@ protected:
     void paintEvent(QPaintEvent *event) override;
     /// Passes the wheel to the parent.
     void wheelEvent(QWheelEvent *event) override;
+    /// Opens the list for keys that would otherwise change the value of a closed one.
+    void keyPressEvent(QKeyEvent *event) override;
 
 private:
     Roles m_roles;

@@ -41,7 +41,7 @@ Preferences load()
     return {read<Position>(file, "popup/position", kPositions), read<SpeakerStyle>(file, "bar/speaker", kSpeakers),
             read<BarIcons>(file, "bar/icons", kBarIcons), read<ThemeMode>(file, "popup/theme", kThemes),
             file.value("popup/palette", QStringLiteral("warm")).toString(),
-            file.value("osd/enabled", true).toBool()};
+            file.value("osd/enabled", true).toBool(), file.value("sound/feedback", true).toBool()};
 }
 
 /// Writes the preferences to the settings file.
@@ -54,6 +54,7 @@ void save(const Preferences &preferences)
     file.setValue("popup/theme", kThemes[static_cast<int>(preferences.theme)]);
     file.setValue("popup/palette", preferences.palette);
     file.setValue("osd/enabled", preferences.osd);
+    file.setValue("sound/feedback", preferences.feedback);
 }
 
 }  // namespace settings

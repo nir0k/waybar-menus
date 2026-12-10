@@ -16,6 +16,14 @@ private slots:
             QCOMPARE(core::toPercent(core::fromPercent(percent)), percent);
     }
 
+    /// A reset gives full volume without mute; a muted or amplified stream differs from it.
+    void defaultLevelIsFullAndAudible()
+    {
+        QCOMPARE(core::kDefaultLevel, (Level{100, false}));
+        QVERIFY(!(Level{100, true} == core::kDefaultLevel));
+        QVERIFY(!(Level{120, false} == core::kDefaultLevel));
+    }
+
     /// Stepping up unmutes and stops at the limit without lowering a louder level.
     void stepUpRespectsLimit()
     {

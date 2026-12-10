@@ -77,6 +77,8 @@ SettingsView::SettingsView(const ui::Roles &roles, QWidget *parent) : QWidget(pa
     place->setProperty("textRole", "muted");
     place->setWordWrap(true);
     rows->addWidget(place);
+    addChoice(tr("Slider volume sound"), {tr("On"), tr("Off")}, stored.feedback ? 0 : 1,
+              [](settings::Preferences &p, int i) { p.feedback = i == 0; });
 
     QStringList titles;
     int current = 0;

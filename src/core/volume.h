@@ -21,6 +21,9 @@ struct Level {
 /// Strength of the level shown by an icon.
 enum class Strength { Muted, Low, Medium, High };
 
+/// Level an application starts with and is reset to.
+constexpr Level kDefaultLevel{kMaxPercent, false};
+
 /// Converts a PulseAudio volume value to a rounded percentage.
 int toPercent(qint64 volume);
 /// Converts a percentage to a PulseAudio volume value.

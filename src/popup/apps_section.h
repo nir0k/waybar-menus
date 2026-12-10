@@ -7,19 +7,21 @@
 #include <QPointer>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 #include <PulseAudioQt/SinkInput>
 
 namespace popup {
 
-/// The folded section with the volume of every application that is playing.
+/// The volume of every application that is playing: folded in the popup, open and unlimited in
+/// the sound settings window.
 class AppsSection : public QWidget {
     Q_OBJECT
 
 public:
-    /// Creates the section, folded.
-    AppsSection(audio::AudioService &audio, const ui::Roles &roles, QWidget *parent = nullptr);
+    /// Creates the section: a foldable one starts folded, otherwise the list has no header.
+    AppsSection(audio::AudioService &audio, const ui::Roles &roles, QWidget *parent = nullptr, bool foldable = true);
     /// Brings the rows up to date with the playback streams.
     void refresh();
 
@@ -41,11 +43,15 @@ private:
     audio::AudioService &m_audio;
     ui::Roles m_roles;
     QPushButton *m_header;
+    /// Resets the application levels; only the popup's foldable section has this icon, the
+    /// window has its own button.
+    QAbstractButton *m_reset = nullptr;
     QScrollArea *m_scroll;
     QVBoxLayout *m_list;
     QLabel *m_empty;
     /// Rows by stream index; an index is never reused while the server runs, unlike an address.
     QHash<quint32, Row> m_rows;
+    bool m_foldable;
     bool m_expanded = false;
 };
 

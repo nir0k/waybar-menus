@@ -1,6 +1,7 @@
 #include "audio/audio_service.h"
 #include "bar/bar_commands.h"
 #include "bar/bar_icons.h"
+#include "mixer/mixer_window.h"
 #include "osd/osd.h"
 #include "popup/popup_window.h"
 
@@ -8,6 +9,7 @@
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QLockFile>
+#include <QProcess>
 #include <QStandardPaths>
 #include <QTextStream>
 #include <QTranslator>
@@ -20,6 +22,7 @@ namespace {
 int usage()
 {
     QTextStream(stderr) << "Usage: audio-control popup\n"
+                           "       audio-control mixer\n"
                            "       audio-control status output|input\n"
                            "       audio-control volume up|down\n"
                            "       audio-control mute output|input\n"
@@ -68,6 +71,37 @@ int runPopup(int argc, char **argv)
     return app.exec();
 }
 
+/// Opens the sound settings window, or brings the open one to the front.
+int runMixer(int argc, char **argv)
+{
+    QApplication app(argc, argv);
+    app.setApplicationName(QStringLiteral("audio-control"));
+    // The Wayland application id, which window rules match.
+    QGuiApplication::setDesktopFileName(QStringLiteral("audio-control-mixer"));
+    QTranslator translator;
+    installTranslation(translator);
+
+    const QString address = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + "/audio-control-mixer";
+    QLocalSocket running;
+    running.connectToServer(address);
+    if (running.waitForConnected(200)) {
+        // A Wayland client cannot raise another one, so the compositor is asked to.
+        QProcess::execute(QStringLiteral("swaymsg"), {QStringLiteral("-q"), QStringLiteral("[app_id=audio-control-mixer] focus")});
+        return 0;
+    }
+    QLocalServer::removeServer(address);
+    QLocalServer server;
+    if (!server.listen(address))
+        return 1;
+
+    audio::AudioService audio;
+    audio.waitUntilReady(1500);
+    mixer::MixerWindow window(app, audio);
+    window.show();
+    window.setFocus();
+    return app.exec();
+}
+
 }  // namespace
 
 /// Runs the command named by the arguments.
@@ -80,6 +114,8 @@ int main(int argc, char **argv)
     const QByteArray argument = argc > 2 ? argv[2] : "";
     if (command == "popup")
         return runPopup(argc, argv);
+    if (command == "mixer")
+        return runMixer(argc, argv);
     // Started by the volume and mute commands, not meant to be run by hand.
     if (command == "osd")
         return osd::run(argc, argv, argument == "input" ? audio::Direction::Input : audio::Direction::Output);

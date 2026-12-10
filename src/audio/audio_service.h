@@ -49,6 +49,11 @@ public:
     /// Returns the playback streams that belong to applications.
     QList<PulseAudioQt::SinkInput *> applications() const;
 
+    /// Reports whether any application stream is muted or away from full volume.
+    bool canResetApplications() const;
+    /// Sets every application stream to full volume and unmutes it; devices are not touched.
+    void resetApplications();
+
     /// Returns the level of a device or stream.
     static core::Level level(const PulseAudioQt::VolumeObject *object);
     /// Writes the parts of the level that differ from the current ones, keeping channel balance.

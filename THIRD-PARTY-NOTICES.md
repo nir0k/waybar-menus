@@ -2,7 +2,7 @@
 
 ## Bootstrap Icons
 
-`icons/VolumeMuted.svg`, `icons/VolumeLow.svg`, `icons/VolumeMedium.svg`, `icons/VolumeHigh.svg`, `icons/Microphone.svg` and `icons/MicrophoneMuted.svg` come from [Bootstrap Icons](https://icons.getbootstrap.com/) and are used under the MIT license. The license text is in [`icons/Bootstrap-Icons-MIT.txt`](icons/Bootstrap-Icons-MIT.txt) and is installed together with the program.
+`icons/VolumeMuted.svg`, `icons/VolumeLow.svg`, `icons/VolumeMedium.svg`, `icons/VolumeHigh.svg`, `icons/Microphone.svg`, `icons/MicrophoneMuted.svg` and `icons/Reset.svg` (`arrow-counterclockwise`) come from [Bootstrap Icons](https://icons.getbootstrap.com/) and are used under the MIT license. The license text is in [`icons/Bootstrap-Icons-MIT.txt`](icons/Bootstrap-Icons-MIT.txt) and is installed together with the program.
 
 The remaining icons in `icons/` are part of this project.
 

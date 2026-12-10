@@ -23,21 +23,41 @@ QString applicationName(const SinkInput *stream)
 
 }  // namespace
 
-/// Creates the section, folded.
-AppsSection::AppsSection(audio::AudioService &audio, const ui::Roles &roles, QWidget *parent)
-    : QWidget(parent), m_audio(audio), m_roles(roles)
+/// Creates the section.
+AppsSection::AppsSection(audio::AudioService &audio, const ui::Roles &roles, QWidget *parent, bool foldable)
+    : QWidget(parent), m_audio(audio), m_roles(roles), m_foldable(foldable)
 {
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     m_header = new QPushButton(this);
     m_header->setObjectName(QStringLiteral("disclosure"));
     m_header->setFocusPolicy(Qt::TabFocus);
-    layout->addWidget(m_header);
+    auto *top = new QHBoxLayout;
+    if (foldable) {
+        auto *icon = new QToolButton(this);
+        QIcon glyph = ui::glyphIcon(QStringLiteral("Reset"), roles.onSurfaceVariant, ui::rem());
+        // The generated disabled variant of a grey glyph is barely different, so it is drawn faint.
+        glyph.addPixmap(ui::glyphIcon(QStringLiteral("Reset"), roles.outline, ui::rem()).pixmap(QSize(ui::rem(), ui::rem()), 2.0),
+                        QIcon::Disabled);
+        icon->setIcon(glyph);
+        m_reset = icon;
+        top->addWidget(m_header, 1);
+        const QString hint = tr("Reset all application volumes to 100% and unmute");
+        m_reset->setToolTip(hint);
+        m_reset->setAccessibleName(hint);
+        m_reset->setFocusPolicy(Qt::TabFocus);
+        top->addWidget(m_reset);
+        connect(m_reset, &QAbstractButton::clicked, this, [this] { m_audio.resetApplications(); });
+    }
+    layout->addLayout(top);
 
     auto *content = new QWidget;
     m_list = new QVBoxLayout(content);
-    m_list->setContentsMargins(4, 0, 4, 0);
-    m_empty = new QLabel(tr("Nothing is playing"), content);
+    m_list->setContentsMargins(foldable ? 4 : 0, 0, foldable ? 4 : 0, 0);
+    m_empty = new QLabel(foldable ? tr("Nothing is playing")
+                                  : tr("Nothing is playing. Applications appear here while they play sound."),
+                         content);
+    m_empty->setWordWrap(true);
     m_empty->setProperty("textRole", "muted");
     m_list->addWidget(m_empty);
 
@@ -49,7 +69,8 @@ AppsSection::AppsSection(audio::AudioService &audio, const ui::Roles &roles, QWi
     layout->addWidget(m_scroll);
 
     connect(m_header, &QPushButton::clicked, this, [this] { setExpanded(!m_expanded); });
-    setExpanded(false);
+    m_header->setVisible(foldable);
+    setExpanded(!foldable);
 }
 
 /// Shows or hides the list and redraws the chevron.
@@ -77,8 +98,9 @@ AppsSection::Row AppsSection::createRow(SinkInput *stream)
     row.mute = new ui::MuteButton(m_roles, row.widget);
     row.slider = new ui::VolumeSlider(row.widget);
     row.percent = new QLabel(row.widget);
-    row.percent->setProperty("textRole", "muted");
-    row.percent->setMinimumWidth(ui::rem(2.8));
+    if (m_foldable)
+        row.percent->setProperty("textRole", "muted");
+    row.percent->setMinimumWidth(ui::rem(3.6));
     row.percent->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     line->addWidget(row.mute);
     line->addWidget(row.slider, 1);
@@ -125,15 +147,19 @@ void AppsSection::refresh()
         row.name->setFullText(applicationName(stream));
         row.slider->showValue(level.percent);
         row.slider->setAccessibleName(tr("Volume of %1").arg(applicationName(stream)));
-        row.percent->setText(tr("%1%").arg(level.percent));
+        row.slider->showMuted(level.muted);
+        row.percent->setText(level.muted ? tr("Muted") : tr("%1%").arg(level.percent));
         const QString name = applicationName(stream);
         row.mute->showState(ui::speakerGlyph(level), level.muted,
                             level.muted ? tr("Unmute %1").arg(name) : tr("Mute %1").arg(name));
     }
     m_empty->setVisible(streams.isEmpty());
+    if (m_reset)
+        m_reset->setEnabled(m_audio.canResetApplications());
 
     m_list->activate();
-    m_scroll->setFixedHeight(std::min(m_list->sizeHint().height() + 2, ui::rem(14)));
+    const int wanted = m_list->sizeHint().height() + 2;
+    m_scroll->setFixedHeight(m_foldable ? std::min(wanted, ui::rem(14)) : wanted);
 }
 
 }  // namespace popup

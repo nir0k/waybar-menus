@@ -1,0 +1,25 @@
+// Merge into ~/.config/waybar/config and add "group/audio" to one of modules-left/center/right.
+{
+  "group/audio": {
+    "orientation": "horizontal",
+    "modules": ["custom/audio-output", "custom/audio-separator", "custom/audio-input"]
+  },
+  "custom/audio-separator": { "format": "|", "tooltip": false },
+  "custom/audio-output": {
+    "exec": "~/.local/bin/audio-control status output",
+    "return-type": "json",
+    "restart-interval": 5,
+    "exec-on-event": false,
+    "on-click": "~/.local/bin/audio-control popup",
+    "on-scroll-up": "~/.local/bin/audio-control volume up",
+    "on-scroll-down": "~/.local/bin/audio-control volume down",
+    "smooth-scrolling-threshold": 1
+  },
+  "custom/audio-input": {
+    "exec": "~/.local/bin/audio-control status input",
+    "return-type": "json",
+    "restart-interval": 5,
+    "exec-on-event": false,
+    "on-click": "~/.local/bin/audio-control popup"
+  }
+}

@@ -1,0 +1,34 @@
+/* Append to ~/.config/waybar/style.css. The built-in icons are drawn in a dark colour, so keep a light background. */
+#custom-audio-output,
+#custom-audio-separator,
+#custom-audio-input {
+  background: #d0a23a;
+  color: #282828;
+  font-family: "FiraCode Nerd Font", "Symbols Nerd Font Mono", monospace;
+}
+#custom-audio-output { padding-left: 8px; }
+#custom-audio-separator { padding-left: 5px; padding-right: 5px; }
+#custom-audio-input { padding-right: 12px; }
+
+/* Only for the "Built-in" bar icons setting. The paths are relative to ~/.config/waybar/. */
+#custom-audio-output.design,
+#custom-audio-input.design {
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+  background-position: left center;
+}
+#custom-audio-output.design { padding-left: 20px; }
+/* Modules without a percentage centre their picture between equal paddings. */
+#custom-audio-output.design.icon-only,
+#custom-audio-input.design {
+  min-width: 16px;
+  padding-left: 6px;
+  padding-right: 6px;
+  background-position: center;
+}
+#custom-audio-output.VolumeMuted { background-image: url("../../.local/share/audio-control/bar-icons/VolumeMuted.svg"); }
+#custom-audio-output.VolumeLow { background-image: url("../../.local/share/audio-control/bar-icons/VolumeLow.svg"); }
+#custom-audio-output.VolumeMedium { background-image: url("../../.local/share/audio-control/bar-icons/VolumeMedium.svg"); }
+#custom-audio-output.VolumeHigh { background-image: url("../../.local/share/audio-control/bar-icons/VolumeHigh.svg"); }
+#custom-audio-input.Microphone { background-image: url("../../.local/share/audio-control/bar-icons/Microphone.svg"); }
+#custom-audio-input.MicrophoneMuted { background-image: url("../../.local/share/audio-control/bar-icons/MicrophoneMuted.svg"); }

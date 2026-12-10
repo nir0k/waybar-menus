@@ -1,0 +1,168 @@
+# waybar-audio-control
+
+Speaker and microphone control for [Waybar](https://github.com/Alexays/Waybar) on [Sway](https://swaywm.org/): two bar modules, media key commands and a small popup with levels, device selection and per-application volume. The program and its command are called `audio-control`. It is written in C++20 with Qt 6 Widgets, layer-shell-qt and pulseaudio-qt, and its interface is available in English and Russian.
+
+![Bar modules](docs/screenshots/bar.png)
+
+| Popup | Settings |
+| --- | --- |
+| ![Popup](docs/screenshots/popup.png) | ![Settings](docs/screenshots/settings.png) |
+
+![Volume notification](docs/screenshots/notification.png)
+
+## Features
+
+- The bar shows the speaker (icon, optionally with percent) and the microphone (on or off). Scrolling over the speaker changes the volume by 5 %; scrolling over the microphone does nothing.
+- A click on either module opens the popup. A click outside it, Escape, the close button or a second click on the module closes it.
+- The popup has a slider and a mute button for the speaker, the microphone and each application that is playing. A click on a slider's track jumps to that point.
+- Choosing a device makes it the default and moves the streams that are already running. A device with several ports is listed once per port; a port with nothing plugged in is shown but cannot be selected.
+- The controls stop at 100 %. Reaching 0 % mutes; raising the volume or unmuting restores sound.
+- A volume or mute change made from the bar or the media keys sends a desktop notification with a progress bar that replaces the previous one. Without a notification service the program shows its own hint instead. Nothing is shown while the popup is open, and the notification can be switched off.
+- Optionally, a Bluetooth headset becomes the default output and input once, when it connects. A choice you make afterwards is kept (see [Known limitations](#known-limitations)).
+- Four colour palettes for the popup: Warm, GitHub, GitHub Dimmed and Monokai.
+
+## Requirements
+
+Tested on Fedora 44 with Sway 1.11, Waybar 0.15 and PipeWire with `pipewire-pulse` and WirePlumber. Other distributions, compositors and sound servers have not been tested.
+
+To build you need a C++20 compiler, CMake 3.28 or newer, Ninja, Qt 6.8 or newer (Base, Svg, Tools), layer-shell-qt 6 and pulseaudio-qt 1.6 or newer. On Fedora:
+
+```sh
+sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtsvg-devel qt6-qttools-devel qt6-linguist layer-shell-qt-devel pulseaudio-qt-qt6-devel
+```
+
+At run time:
+
+- A [Nerd Font](https://www.nerdfonts.com/) for the default bar icons, for example FiraCode Nerd Font or Symbols Nerd Font. Without one, choose the built-in bar icons in the settings.
+- Optional: a notification service such as dunst or mako, for the volume notifications.
+- Optional: `pavucontrol`, started by the "System sound settings" button.
+- Optional, for the Bluetooth script: `pactl` (Fedora package `pulseaudio-utils`) and `flock` (`util-linux`).
+
+## Build, test and install
+
+```sh
+git clone https://github.com/nir0k/waybar-audio-control.git
+cd waybar-audio-control
+cmake --preset release
+cmake --build build
+ctest --preset release
+cmake --install build
+```
+
+The preset installs into `~/.local`:
+
+| Path | Content |
+| --- | --- |
+| `~/.local/bin/audio-control` | The program |
+| `~/.local/share/audio-control/bluetooth_audio_autoswitch.sh` | The optional Bluetooth script |
+| `~/.local/share/audio-control/examples/` | Waybar and Sway configuration examples |
+| `~/.local/share/licenses/audio-control/` | License and third-party notices |
+
+For another location add `-DCMAKE_INSTALL_PREFIX=/your/prefix` to the first `cmake` command and adjust the paths in the examples.
+
+## Set up the desktop
+
+The installer does not change your configuration. Back up your files, then merge the examples.
+
+### Waybar
+
+Add the modules from [`examples/waybar.jsonc`](examples/waybar.jsonc) to `~/.config/waybar/config`, put `"group/audio"` into `modules-left`, `modules-center` or `modules-right`, and append [`examples/waybar.css`](examples/waybar.css) to `~/.config/waybar/style.css`. Then restart Waybar.
+
+### Sway
+
+Add the lines from [`examples/sway.conf`](examples/sway.conf) to `~/.config/sway/config` and run `swaymsg reload`. The Fedora default configuration and many others already bind the `XF86Audio*` keys; remove those bindings first. Leave out the last line if you do not want the Bluetooth behaviour.
+
+### Notifications (dunst example)
+
+Any freedesktop notification service works; its own settings decide where notifications appear and how they look. With dunst, make sure it runs in your session, for example with this line in the Sway configuration:
+
+```
+exec systemctl --user start dunst.service
+```
+
+The look in the screenshot comes from these `dunstrc` settings:
+
+```ini
+[global]
+    font = Adwaita Sans 11
+    width = 300
+    height = (0, 200)
+    origin = top-right
+    offset = (16, 16)
+    frame_width = 2
+    corner_radius = 8
+    padding = 6
+    horizontal_padding = 8
+    max_icon_size = 32
+    progress_bar_height = 6
+    format = "<b>%s</b>\n%b"
+    highlight = "#FB923C"
+    frame_color = "#55606C"
+
+[urgency_low]
+    background = "#1D232A"
+    foreground = "#ECF9FF"
+    timeout = 3
+```
+
+## Commands
+
+```
+audio-control popup                 open the popup, or close the open one
+audio-control status output|input   print Waybar JSON and follow changes
+audio-control volume up|down        change the default output by 5 %
+audio-control mute output|input     toggle mute of the default device
+audio-control export-bar-icons      write the built-in bar icons as SVG files
+```
+
+## Configuration
+
+Preferences are edited on the settings page of the popup and stored in `~/.config/audio-control/settings.ini`.
+
+| Setting | Key | Values (default first) |
+| --- | --- | --- |
+| Popup position | `popup/position` | `top-right`, `top-left`, `top-center`, `bottom-right`, `bottom-left` |
+| Speaker in the bar | `bar/speaker` | `icon-percent`, `icon` |
+| Bar icons: Nerd Font or Built-in | `bar/icons` | `current` (Nerd Font), `design-system` (built-in) |
+| Volume notification | `osd/enabled` | `true`, `false` |
+| Palette | `popup/palette` | `warm`, `github`, `github-dimmed`, `monokai` |
+| Mode | `popup/theme` | `system`, `light`, `dark` |
+
+The popup position also applies to the program's own hint, but not to notifications. Palettes apply to the popup only; a palette with a single variant disables the mode choice.
+
+### Custom icons
+
+To replace an icon without rebuilding, put an SVG with the same name into `~/.config/audio-control/icons/`: `VolumeMuted`, `VolumeLow`, `VolumeMedium`, `VolumeHigh`, `Microphone`, `MicrophoneMuted`, `Settings`, `ChevronDown`, `ChevronRight`, `Close` or `Back`. `currentColor` in the file is replaced with the colour in use. The popup picks the files up the next time it opens, and the built-in bar icons are regenerated when Waybar restarts. Notification icons are cached until you log out.
+
+## Troubleshooting
+
+- **The modules do not appear.** Run `~/.local/bin/audio-control status output` in a terminal: it should print a JSON line. Check that `group/audio` is listed in one of the module lists and run `waybar` from a terminal to see configuration errors.
+- **Squares instead of icons.** Install a Nerd Font and check `font-family` in the style sheet, or choose the built-in bar icons.
+- **The built-in bar icons are missing or invisible.** The paths in `waybar.css` assume the style sheet is in `~/.config/waybar/`. The icons are dark and need a light background.
+- **Media keys change the volume twice or not at all.** Remove other bindings of the same keys from the Sway configuration.
+- **No notification.** Check that the setting is on, the popup is closed and `notify-send test` shows something.
+- **The Waybar tooltip covers the notification.** The tooltip is drawn on top while the pointer is over the module; move the notifications lower with the service's offset setting.
+- **The Bluetooth script does nothing.** Check that it is running (`pgrep -af bluetooth_audio_autoswitch`) and that `pactl list short cards` shows a `bluez_card` entry when the headset is connected.
+
+## Uninstall
+
+Remove the lines you added to the Waybar and Sway configuration, stop the Bluetooth script with `pkill -f bluetooth_audio_autoswitch.sh`, then run this in the source directory, which still has the list of installed files:
+
+```sh
+xargs -d '\n' rm -f < build/install_manifest.txt
+rm -rf ~/.local/share/audio-control ~/.local/share/licenses/audio-control ~/.config/audio-control
+```
+
+## Known limitations
+
+- The Bluetooth behaviour is covered by a test with a simulated sound server only. It has not been verified with real Bluetooth hardware, including switching between the music and headset profiles.
+- The Waybar tooltip is drawn over the top of the popup while the pointer stays on the module.
+- Enter does not press the buttons of the popup; use Space or the mouse.
+- Long device names are cut off, and the open device list can be wider than the popup.
+- The bar notices a settings file that is replaced, as the popup does when saving, but not one that is edited in place; restart Waybar after editing it by hand.
+- The built-in bar icons have a fixed dark colour.
+- The interface size is fixed.
+
+## License
+
+[MIT](LICENSE). Some icons come from Bootstrap Icons, see [third-party notices](THIRD-PARTY-NOTICES.md).

@@ -1,0 +1,6 @@
+/build/
+/tmp/
+# Local maintainer tooling that needs sources outside this repository.
+/tools/
+*.user
+CMakeUserPresets.json

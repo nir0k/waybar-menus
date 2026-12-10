@@ -1,7 +1,7 @@
 Name:           waybar-menus
-Version:        0.3.0
+Version:        0.4.0
 Release:        1%{?dist}
-Summary:        Menus for Waybar on Sway: speaker and microphone control
+Summary:        Menus for Waybar on Sway: system monitor and sound control
 License:        MIT
 URL:            https://github.com/nir0k/waybar-menus
 Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
@@ -30,7 +30,8 @@ Recommends:     pulseaudio-utils
 Recommends:     sound-theme-freedesktop
 
 %description
-Menus for Waybar. The audio module has two bar modules for the speaker and the
+Menus for Waybar. The system module shows processor, memory and disks in the
+bar and in a popup with their history. The audio module has two bar modules for the speaker and the
 microphone, media key commands, a popup with levels, device selection and
 per-application volume, and a sound settings window with ports and card
 profiles. The commands of audio-control, which it replaces, keep working.
@@ -57,6 +58,9 @@ profiles. The commands of audio-control, which it replaces, keep working.
 %{_datadir}/audio-control/
 
 %changelog
+* Thu Dec 10 2026 nir0k <57006970+nir0k@users.noreply.github.com> - 0.4.0-1
+- Add the system module: processor, memory and disks
+
 * Thu Dec 10 2026 nir0k <57006970+nir0k@users.noreply.github.com> - 0.3.0-1
 - Rename waybar-audio-control to waybar-menus and split the shared core from the audio module
 - Keep the audio-control command and script paths and migrate its settings

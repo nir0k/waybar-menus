@@ -3,6 +3,7 @@
 #include <QTranslator>
 
 class QCoreApplication;
+class QLocalServer;
 
 namespace core {
 
@@ -18,5 +19,9 @@ public:
 private:
     QTranslator m_translator;
 };
+
+/// Makes `server` the single instance of a popup or window. Returns false if one is already
+/// running under that name; it has then been connected to.
+bool claimInstance(QLocalServer &server, const QString &name);
 
 }  // namespace core

@@ -2,10 +2,13 @@
 
 #include "core/settings.h"
 
+#include <QDir>
 #include <QFile>
 #include <QPainter>
 #include <QPixmap>
 #include <QRegularExpression>
+#include <QSaveFile>
+#include <QStandardPaths>
 #include <QSvgRenderer>
 
 namespace ui {
@@ -65,6 +68,27 @@ QIcon glyphIcon(const QString &name, const QColor &color, int size)
     QPixmap pixmap = QPixmap::fromImage(glyphImage(name, color, size * 2));
     pixmap.setDevicePixelRatio(2);
     return QIcon(pixmap);
+}
+
+/// Returns the directory that holds the bar's glyphs.
+QString barIconDirectory()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/waybar-menus/bar-icons");
+}
+
+/// Writes every glyph into every directory.
+bool writeBarIcons(const QStringList &names, const QColor &ink, const QStringList &directories)
+{
+    bool ok = true;
+    for (const QString &directory : directories) {
+        ok = QDir().mkpath(directory) && ok;
+        for (const QString &name : names) {
+            const QByteArray data = glyphSvg(name, ink, 16);
+            QSaveFile file(directory + QStringLiteral("/%1.svg").arg(name));
+            ok = !data.isEmpty() && file.open(QIODevice::WriteOnly) && file.write(data) == data.size() && file.commit() && ok;
+        }
+    }
+    return ok;
 }
 
 }  // namespace ui

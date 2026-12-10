@@ -93,7 +93,7 @@ PopupWindow::PopupWindow(QApplication &app, Content content) : m_app(app), m_con
 
     m_card = new QFrame(this);
     m_card->setObjectName(QStringLiteral("card"));
-    m_card->setFixedWidth(ui::rem(24));
+    m_card->setFixedWidth(ui::rem(m_content.width));
     auto *layout = new QVBoxLayout(m_card);
     layout->setContentsMargins(ui::rem(), ui::rem(0.8), ui::rem(), ui::rem());
     m_card->installEventFilter(this);
@@ -121,7 +121,7 @@ void PopupWindow::build(bool showSettings)
     auto *layout = new QVBoxLayout(m_pages);
     layout->setContentsMargins(0, 0, 0, 0);
     m_page = m_content.page(roles, m_pages);
-    m_settings = new SettingsView(roles, m_pages);
+    m_settings = new SettingsView(roles, m_content.width > 24, m_pages);
     m_content.settings(*m_settings);
     layout->addWidget(m_page);
     layout->addWidget(m_settings);

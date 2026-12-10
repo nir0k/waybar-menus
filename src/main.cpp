@@ -1,4 +1,5 @@
 #include "modules/audio/module.h"
+#include "modules/system/module.h"
 
 #include <QByteArray>
 #include <QString>
@@ -21,6 +22,10 @@ int usage(bool legacy)
         out << lead << prefix << command << '\n';
         lead = "       ";
     }
+    if (!legacy) {
+        for (const char *command : {"popup", "status cpu|memory|disk", "export-bar-icons"})
+            out << lead << "waybar-menus system " << command << '\n';
+    }
     return 2;
 }
 
@@ -40,8 +45,8 @@ int main(int argc, char **argv)
     const QByteArray command = argc > first ? argv[first] : "";
     const QByteArray argument = argc > first + 1 ? argv[first + 1] : "";
 
-    if (module != "audio")
+    if (module != "audio" && module != "system")
         return usage(legacy);
-    const int status = audio::run(argc, argv, command, argument);
+    const int status = module == "audio" ? audio::run(argc, argv, command, argument) : sys::run(argc, argv, command, argument);
     return status == 2 ? usage(legacy) : status;
 }

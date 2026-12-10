@@ -1,0 +1,241 @@
+#include "modules/system/page.h"
+
+#include "core/format.h"
+#include "core/icons.h"
+#include "core/widgets.h"
+#include "modules/system/charts.h"
+
+#include <QCoreApplication>
+#include <QFrame>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLocale>
+#include <QStorageInfo>
+#include <QToolButton>
+#include <QVBoxLayout>
+
+namespace sys {
+namespace {
+
+/// Entries in each top list.
+constexpr qsizetype kTopCount = 5;
+
+/// Creates a secondary line of text.
+QLabel *muted(const QString &text, QWidget *parent)
+{
+    auto *label = new QLabel(text, parent);
+    label->setProperty("textRole", "muted");
+    return label;
+}
+
+}  // namespace
+
+/// Builds the header, the three cards and starts the refresh timer.
+Page::Page(const ui::Roles &roles, QWidget *parent) : popup::Page(parent), m_roles(roles)
+{
+    auto *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(ui::rem(0.6));
+
+    auto *header = new QHBoxLayout;
+    const auto headerButton = [this](const QString &glyph, const QString &name) {
+        auto *button = new QToolButton(this);
+        button->setIcon(ui::glyphIcon(glyph, m_roles.onSurfaceVariant, ui::rem(1.25)));
+        button->setToolTip(name);
+        button->setAccessibleName(name);
+        button->setFocusPolicy(Qt::TabFocus);
+        return button;
+    };
+    auto *title = new QLabel(tr("System"), this);
+    title->setProperty("textRole", "section");
+    auto *settings = headerButton(QStringLiteral("Settings"), tr("Settings"));
+    auto *close = headerButton(QStringLiteral("Close"), tr("Close"));
+    header->addWidget(title, 1);
+    header->addWidget(settings);
+    header->addWidget(close);
+    layout->addLayout(header);
+    connect(settings, &QToolButton::clicked, this, &popup::Page::settingsRequested);
+    connect(close, &QToolButton::clicked, this, &popup::Page::closeRequested);
+
+    auto *columns = new QHBoxLayout;
+    columns->setSpacing(ui::rem(0.6));
+    layout->addLayout(columns);
+
+    QVBoxLayout *cpu = card(tr("CPU"), m_cpu);
+    cpu->addWidget(muted(tr("Last 5 minutes"), cpu->parentWidget()));
+    m_cpuChart = new HistoryChart(roles, this);
+    m_cpuChart->setAccessibleName(tr("CPU load, last 5 minutes"));
+    cpu->addWidget(m_cpuChart);
+    cpu->addWidget(muted(tr("Threads"), cpu->parentWidget()));
+    m_threads = new ThreadBars(roles, this);
+    m_threads->setAccessibleName(tr("Load of every processor thread"));
+    cpu->addWidget(m_threads);
+    m_topCpu = processList(cpu, tr("Top processes · share of all threads"));
+    cpu->addStretch(1);
+    columns->addWidget(cpu->parentWidget(), 1);
+
+    QVBoxLayout *memory = card(tr("Memory"), m_memory);
+    memory->addWidget(muted(tr("Last 5 minutes"), memory->parentWidget()));
+    m_memoryChart = new HistoryChart(roles, this);
+    m_memoryChart->setAccessibleName(tr("Memory use, last 5 minutes"));
+    memory->addWidget(m_memoryChart);
+    m_memoryDetail = muted(QString(), this);
+    // Two rows of figures take the room the thread bars take beside them.
+    m_memoryDetail->setMinimumHeight(ui::rem(3.9));
+    m_memoryDetail->setAlignment(Qt::AlignTop);
+    memory->addWidget(m_memoryDetail);
+    m_topMemory = processList(memory, tr("Top processes"));
+    memory->addStretch(1);
+    columns->addWidget(memory->parentWidget(), 1);
+
+    QVBoxLayout *disks = card(tr("Disks"), m_diskSummary);
+    m_disks = new QVBoxLayout;
+    m_disks->setSpacing(ui::rem(0.4));
+    disks->addLayout(m_disks);
+    layout->addWidget(disks->parentWidget());
+
+    connect(&m_timer, &QTimer::timeout, this, &Page::refresh);
+    m_timer.start(kIntervalMs);
+    refresh();
+    // The first reading has nothing to compare processor times with.
+    QTimer::singleShot(500, this, &Page::refresh);
+}
+
+/// Creates a card with its title row.
+QVBoxLayout *Page::card(const QString &title, QLabel *&summary)
+{
+    auto *frame = new QFrame(this);
+    frame->setProperty("section", true);
+    auto *layout = new QVBoxLayout(frame);
+    layout->setContentsMargins(ui::rem(0.9), ui::rem(0.6), ui::rem(0.9), ui::rem(0.7));
+    layout->setSpacing(ui::rem(0.35));
+    auto *top = new QHBoxLayout;
+    auto *label = new QLabel(title, frame);
+    label->setProperty("textRole", "section");
+    summary = new QLabel(frame);
+    top->addWidget(label, 1);
+    top->addWidget(summary);
+    layout->addLayout(top);
+    return layout;
+}
+
+/// Adds a heading and fixed rows, so the popup does not change size while it is open.
+QList<Page::ProcessRow> Page::processList(QVBoxLayout *card, const QString &title)
+{
+    card->addWidget(muted(title, card->parentWidget()));
+    QList<ProcessRow> rows;
+    for (qsizetype i = 0; i < kTopCount; ++i) {
+        auto *line = new QHBoxLayout;
+        const ProcessRow row{new ui::ElidedLabel(card->parentWidget()), new QLabel(card->parentWidget())};
+        line->addWidget(row.name, 1);
+        line->addWidget(row.value);
+        card->addLayout(line);
+        rows.append(row);
+    }
+    return rows;
+}
+
+/// Adds the word for a severity, so the state does not depend on colour.
+QColor Page::grade(QLabel *label, const QString &text, Severity severity, bool space)
+{
+    // Readable on the surface of dark and light palettes.
+    const QColor color = severity == Severity::Critical ? QColor(m_roles.dark ? 0xfb4934 : 0x9d0006)
+                         : severity == Severity::Warning ? QColor(m_roles.dark ? 0xfabd2f : 0x8a5a00)
+                                                         : m_roles.primary;
+    const QString word = severity == Severity::Critical ? (space ? tr("almost full") : tr("critical"))
+                                                        : (space ? tr("little space") : tr("high"));
+    label->setText(severity == Severity::Normal ? text : QStringLiteral("%1 · %2").arg(text, word));
+    label->setStyleSheet(severity == Severity::Normal ? QString() : QStringLiteral("color: %1;").arg(color.name()));
+    return color;
+}
+
+/// Reads the shared history, memory, filesystems and processes.
+void Page::refresh()
+{
+    const Preferences preferences = loadPreferences();
+    const State state = sys::refresh();
+    QList<qint64> times;
+    QList<double> cpu, memory;
+    for (const Sample &sample : state.history) {
+        times.append(sample.time);
+        cpu.append(sample.cpu);
+        memory.append(sample.memory);
+    }
+
+    const int load = state.history.isEmpty() ? 0 : state.history.constLast().cpu;
+    grade(m_cpu, QStringLiteral("%1%").arg(load), loadSeverity(load, preferences.cpuWarning, preferences.cpuCritical));
+    m_cpuChart->setValues(times, cpu);
+    m_threads->setValues(state.threads);
+
+    const Memory info = parseMemory(readFile(QStringLiteral("/proc/meminfo")));
+    const int used = memoryPercent(info);
+    grade(m_memory, QStringLiteral("%1%").arg(used), loadSeverity(used, preferences.memoryWarning, preferences.memoryCritical));
+    m_memoryChart->setValues(times, memory);
+    m_memoryDetail->setText(tr("Used %1 of %2 · cache %3").arg(core::bytes(info.total - info.available),
+                                                               core::bytes(info.total), core::bytes(info.cache))
+                            + QLatin1Char('\n')
+                            + tr("Available %1 · swap %2 of %3").arg(core::bytes(info.available),
+                                                                     core::bytes(info.swapTotal - info.swapFree),
+                                                                     core::bytes(info.swapTotal)));
+
+    refreshDisks();
+    const Top top = m_processes.sample(kTopCount);
+    const auto fill = [](const QList<ProcessRow> &rows, const QList<Consumer> &list, auto format) {
+        for (qsizetype i = 0; i < rows.size(); ++i) {
+            static_cast<ui::ElidedLabel *>(rows[i].name)->setFullText(i < list.size() ? list[i].name : QStringLiteral("…"));
+            rows[i].value->setText(i < list.size() ? format(list[i]) : QString());
+        }
+    };
+    fill(m_topCpu, top.cpu, [](const Consumer &c) { return QStringLiteral("%1%").arg(QLocale().toString(c.cpu, 'f', 1)); });
+    fill(m_topMemory, top.memory, [](const Consumer &c) { return core::bytes(c.memory); });
+}
+
+/// Shows one row per filesystem.
+void Page::refreshDisks()
+{
+    const Preferences preferences = loadPreferences();
+    const QList<Mount> mounts = parseMounts(readFile(QStringLiteral("/proc/self/mounts")), preferences.showBoot);
+    QStringList paths;
+    for (const Mount &mount : mounts)
+        paths.append(mount.path);
+
+    if (paths != m_mounts) {
+        m_mounts = paths;
+        m_diskRows.clear();
+        while (QLayoutItem *item = m_disks->takeAt(0)) {
+            delete item->widget();
+            delete item;
+        }
+        for (const QString &path : std::as_const(paths)) {
+            auto *widget = new QWidget(this);
+            auto *column = new QVBoxLayout(widget);
+            column->setContentsMargins(0, 0, 0, 0);
+            column->setSpacing(ui::rem(0.15));
+            auto *line = new QHBoxLayout;
+            auto *name = new ui::ElidedLabel(widget);
+            name->setFullText(path);
+            auto *value = new QLabel(widget);
+            line->addWidget(name, 1);
+            line->addWidget(value);
+            column->addLayout(line);
+            auto *bar = new UsageBar(m_roles, widget);
+            column->addWidget(bar);
+            m_disks->addWidget(widget);
+            m_diskRows.append({value, bar});
+        }
+    }
+
+    for (qsizetype i = 0; i < m_diskRows.size(); ++i) {
+        const QStorageInfo disk(m_mounts[i]);
+        const int free = freePercent(disk.bytesTotal(), disk.bytesFree());
+        const QString text = tr("%1 free of %2 · %3% used")
+                                 .arg(core::bytes(disk.bytesFree()), core::bytes(disk.bytesTotal()))
+                                 .arg(free < 0 ? 0 : 100 - free);
+        const QColor color = grade(m_diskRows[i].value, text,
+                                   spaceSeverity(free, preferences.diskWarning, preferences.diskCritical), true);
+        m_diskRows[i].bar->setValues(free < 0 ? 0 : 100 - free, color);
+        m_diskRows[i].bar->setAccessibleName(tr("%1: %2").arg(m_mounts[i], text));
+    }
+}
+
+}  // namespace sys

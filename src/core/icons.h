@@ -5,6 +5,7 @@
 #include <QIcon>
 #include <QImage>
 #include <QString>
+#include <QStringList>
 
 namespace ui {
 
@@ -16,5 +17,11 @@ QImage glyphImage(const QString &name, const QColor &color, int size);
 QByteArray glyphSvg(const QString &name, const QColor &color, int size);
 /// Returns the glyph as an icon sharp enough for scaled outputs.
 QIcon glyphIcon(const QString &name, const QColor &color, int size);
+
+/// Returns the directory that holds the bar's glyphs.
+QString barIconDirectory();
+/// Renders glyphs in the ink colour to SVG files that waybar's style sheet refers to, into every
+/// directory. Returns false if any file cannot be written.
+bool writeBarIcons(const QStringList &names, const QColor &ink, const QStringList &directories);
 
 }  // namespace ui

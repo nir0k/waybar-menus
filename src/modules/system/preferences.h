@@ -1,0 +1,31 @@
+#pragma once
+
+#include "modules/system/stats.h"
+
+#include <QString>
+
+namespace sys {
+
+/// Which share of the disk the bar shows.
+enum class DiskMetric { Free, Used };
+
+/// Preferences of the system module. The disk thresholds are about free space whichever share
+/// the bar shows.
+struct Preferences {
+    QString diskMount = QStringLiteral("/");
+    DiskMetric diskMetric = DiskMetric::Free;
+    bool showBoot = false;
+    int cpuWarning = 70;
+    int cpuCritical = 90;
+    int memoryWarning = 75;
+    int memoryCritical = 90;
+    int diskWarning = 20;
+    int diskCritical = 10;
+};
+
+/// Reads the preferences; missing or unusable values fall back to the defaults.
+Preferences loadPreferences();
+/// Writes the preferences to the settings file.
+void savePreferences(const Preferences &preferences);
+
+}  // namespace sys

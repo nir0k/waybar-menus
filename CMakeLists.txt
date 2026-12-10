@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(waybar-menus VERSION 0.3.0 LANGUAGES CXX)
+project(waybar-menus VERSION 0.4.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,6 +22,7 @@ target_link_libraries(audio-volume PUBLIC Qt6::Core)
 # Sources of the shared core; every module builds on them.
 set(CORE_SOURCES
     src/core/application.cpp
+    src/core/format.cpp
     src/core/icons.cpp
     src/core/notification.cpp
     src/core/popup_page.h
@@ -51,11 +52,25 @@ set(AUDIO_SOURCES
     src/modules/audio/volume_widgets.cpp
 )
 
-qt_add_executable(waybar-menus src/main.cpp ${CORE_SOURCES} ${AUDIO_SOURCES})
-target_compile_options(waybar-menus PRIVATE -Wall -Wextra -Wpedantic)
-target_link_libraries(waybar-menus PRIVATE audio-volume Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Network LayerShellQt::Interface KF6::PulseAudioQt PkgConfig::CANBERRA PkgConfig::PULSE)
+set(SYSTEM_SOURCES
+    src/modules/system/bar.cpp
+    src/modules/system/charts.cpp
+    src/modules/system/module.cpp
+    src/modules/system/page.cpp
+    src/modules/system/preferences.cpp
+    src/modules/system/processes.cpp
+    src/modules/system/settings_section.cpp
+)
+# Parsing, arithmetic and the shared history, testable without a session.
+add_library(system-stats STATIC src/modules/system/stats.cpp src/modules/system/sampler.cpp)
+target_include_directories(system-stats PUBLIC src)
+target_link_libraries(system-stats PUBLIC Qt6::Core)
 
-set(AUDIO_ICONS VolumeMuted VolumeLow VolumeMedium VolumeHigh Microphone MicrophoneMuted Settings ChevronDown ChevronRight Close Back Reset)
+qt_add_executable(waybar-menus src/main.cpp ${CORE_SOURCES} ${AUDIO_SOURCES} ${SYSTEM_SOURCES})
+target_compile_options(waybar-menus PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(waybar-menus PRIVATE audio-volume system-stats Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Network LayerShellQt::Interface KF6::PulseAudioQt PkgConfig::CANBERRA PkgConfig::PULSE)
+
+set(AUDIO_ICONS VolumeMuted VolumeLow VolumeMedium VolumeHigh Microphone MicrophoneMuted Settings ChevronDown ChevronRight Close Back Reset Cpu Memory HardDrive)
 set(AUDIO_ICON_FILES "")
 foreach(name IN LISTS AUDIO_ICONS)
     list(APPEND AUDIO_ICON_FILES icons/${name}.svg)
@@ -68,6 +83,9 @@ find_package(Qt6 REQUIRED COMPONENTS Test)
 qt_add_executable(test_volume tests/test_volume.cpp)
 target_link_libraries(test_volume PRIVATE audio-volume Qt6::Test)
 add_test(NAME volume COMMAND test_volume)
+qt_add_executable(test_system tests/test_system.cpp)
+target_link_libraries(test_system PRIVATE system-stats Qt6::Test)
+add_test(NAME system COMMAND test_system)
 qt_add_executable(test_slider tests/test_slider.cpp src/modules/audio/volume_widgets.cpp src/core/widgets.cpp src/core/theme.cpp src/core/icons.cpp src/core/settings.cpp)
 target_link_libraries(test_slider PRIVATE audio-volume Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Test)
 add_test(NAME slider COMMAND test_slider)

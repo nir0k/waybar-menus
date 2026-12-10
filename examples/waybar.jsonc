@@ -21,5 +21,34 @@
     "restart-interval": 5,
     "exec-on-event": false,
     "on-click": "~/.local/bin/waybar-menus audio popup"
+  },
+
+  // The system block; add "group/system" to one of modules-left/center/right as well.
+  "group/system": {
+    "orientation": "horizontal",
+    "modules": ["custom/system-cpu", "custom/system-separator1", "custom/system-memory", "custom/system-separator2", "custom/system-disk"]
+  },
+  "custom/system-separator1": { "format": "|", "tooltip": false },
+  "custom/system-separator2": { "format": "|", "tooltip": false },
+  "custom/system-cpu": {
+    "exec": "~/.local/bin/waybar-menus system status cpu",
+    "return-type": "json",
+    "restart-interval": 5,
+    "exec-on-event": false,
+    "on-click": "~/.local/bin/waybar-menus system popup"
+  },
+  "custom/system-memory": {
+    "exec": "~/.local/bin/waybar-menus system status memory",
+    "return-type": "json",
+    "restart-interval": 5,
+    "exec-on-event": false,
+    "on-click": "~/.local/bin/waybar-menus system popup"
+  },
+  "custom/system-disk": {
+    "exec": "~/.local/bin/waybar-menus system status disk",
+    "return-type": "json",
+    "restart-interval": 5,
+    "exec-on-event": false,
+    "on-click": "~/.local/bin/waybar-menus system popup"
   }
 }

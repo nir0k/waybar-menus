@@ -32,3 +32,32 @@
 #custom-audio-output.VolumeHigh { background-image: url("../../.local/share/waybar-menus/bar-icons/VolumeHigh.svg"); }
 #custom-audio-input.Microphone { background-image: url("../../.local/share/waybar-menus/bar-icons/Microphone.svg"); }
 #custom-audio-input.MicrophoneMuted { background-image: url("../../.local/share/waybar-menus/bar-icons/MicrophoneMuted.svg"); }
+
+/* The system block. Its built-in icons are drawn in a light colour, so keep a dark background. */
+#custom-system-cpu,
+#custom-system-separator1,
+#custom-system-memory,
+#custom-system-separator2,
+#custom-system-disk {
+  background: #2e7a78;
+  color: #ebdbb2;
+  font-family: "FiraCode Nerd Font", "Symbols Nerd Font Mono", monospace;
+}
+#custom-system-cpu { padding-left: 8px; }
+#custom-system-separator1, #custom-system-separator2 { padding-left: 5px; padding-right: 5px; }
+#custom-system-disk { padding-right: 8px; }
+/* A critical value gets its own background, because red text is unreadable on this one. */
+#custom-system-cpu.warning, #custom-system-memory.warning, #custom-system-disk.warning { color: #ffe08a; }
+#custom-system-cpu.critical, #custom-system-memory.critical, #custom-system-disk.critical { background: #9d0006; color: #ffffff; }
+
+/* Only for the "Built-in" bar icons setting. */
+#custom-system-cpu.design, #custom-system-memory.design, #custom-system-disk.design {
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+  background-position: left center;
+}
+#custom-system-memory.design, #custom-system-disk.design { padding-left: 20px; }
+#custom-system-cpu.design { padding-left: 28px; background-position: 8px center; }
+#custom-system-cpu.Cpu { background-image: url("../../.local/share/waybar-menus/bar-icons/Cpu.svg"); }
+#custom-system-memory.Memory { background-image: url("../../.local/share/waybar-menus/bar-icons/Memory.svg"); }
+#custom-system-disk.HardDrive { background-image: url("../../.local/share/waybar-menus/bar-icons/HardDrive.svg"); }

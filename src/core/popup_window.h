@@ -23,6 +23,8 @@ struct Content {
     std::function<Page *(const ui::Roles &, QWidget *)> page;
     /// Adds the module's section to the settings page.
     std::function<void(SettingsView &)> settings;
+    /// Width of the card in rem; a wide one shows the settings sections side by side.
+    int width = 24;
 };
 
 /// A transparent layer surface over the whole output with the popup card on it: a press outside

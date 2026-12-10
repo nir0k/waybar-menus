@@ -10,7 +10,7 @@
 namespace popup {
 
 /// Builds the header and the shared section from the stored appearance.
-SettingsView::SettingsView(const ui::Roles &roles, QWidget *parent) : QWidget(parent), m_roles(roles)
+SettingsView::SettingsView(const ui::Roles &roles, bool columns, QWidget *parent) : QWidget(parent), m_roles(roles)
 {
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -35,6 +35,10 @@ SettingsView::SettingsView(const ui::Roles &roles, QWidget *parent) : QWidget(pa
     layout->addLayout(header);
     connect(back, &QToolButton::clicked, this, &SettingsView::backRequested);
     connect(close, &QToolButton::clicked, this, &SettingsView::closeRequested);
+
+    m_sections = new QBoxLayout(columns ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom);
+    m_sections->setSpacing(ui::rem(0.6));
+    layout->addLayout(m_sections);
 
     const settings::Appearance stored = settings::load();
     QVBoxLayout *general = addSection(tr("General"));
@@ -91,7 +95,8 @@ QVBoxLayout *SettingsView::addSection(const QString &title)
     auto *label = new QLabel(title, section);
     label->setProperty("textRole", "section");
     rows->addWidget(label);
-    layout()->addWidget(section);
+    // Side by side, a shorter section keeps its own height.
+    m_sections->addWidget(section, 1, m_sections->direction() == QBoxLayout::LeftToRight ? Qt::AlignTop : Qt::Alignment());
     return rows;
 }
 

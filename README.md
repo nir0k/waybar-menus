@@ -1,6 +1,6 @@
 # waybar-menus
 
-Menus for [Waybar](https://github.com/Alexays/Waybar) on [Sway](https://swaywm.org/), each a module of one program, `waybar-menus`. The first and so far only module is `audio`: two bar modules for the speaker and the microphone, media key commands and a small popup with levels, device selection and per-application volume. It is written in C++20 with Qt 6 Widgets, layer-shell-qt and pulseaudio-qt, and its interface is available in English and Russian.
+Menus for [Waybar](https://github.com/Alexays/Waybar) on [Sway](https://swaywm.org/), each a module of one program, `waybar-menus`. There are two modules. `system` shows processor load, memory and disk space in the bar and opens a popup with their history, the heaviest processes and every partition. `audio` is two bar modules for the speaker and the microphone, media key commands and a small popup with levels, device selection and per-application volume. It is written in C++20 with Qt 6 Widgets, layer-shell-qt and pulseaudio-qt, and its interface is available in English and Russian.
 
 The project was called `waybar-audio-control` until version 0.3.0; see [Upgrading from audio-control](#upgrading-from-audio-control).
 
@@ -14,7 +14,15 @@ The project was called `waybar-audio-control` until version 0.3.0; see [Upgradin
 
 ![Volume notification](docs/screenshots/notification.png)
 
-## Features
+## System module
+
+- The bar shows processor load, memory in use and the free (or used) share of one filesystem, updated every 2 seconds. A value turns yellow at the warning threshold and gets a red background at the critical one; the colours come from the style sheet.
+- A click on any of the three opens one popup: processor load with a 5-minute graph and a bar per thread, memory (used, cache, available, swap) with its graph, free space of every partition, and the five heaviest programs by processor time and by memory (processes of one name are summed, so memory they share is counted more than once). It closes like the audio popup. It cannot end a process.
+- Processor shares of processes are of the whole machine, so 100 % means every thread is busy. Processes are scanned only while the popup is open.
+- The history lives in the runtime directory of the session, so it starts empty after a login. It is collected by the bar modules, without a separate daemon; a pause shows as a gap.
+- A filesystem on a block device is listed once, at its shortest mount point. `/boot` and `/boot/efi` are hidden unless enabled; `tmpfs` and zram are not listed.
+
+## Features of the audio module
 
 - The bar shows the speaker (icon, optionally with percent) and the microphone (on or off). Scrolling over the speaker changes the volume by 5 %; scrolling over the microphone does nothing.
 - A click on either module opens the popup. A click outside it, Escape, the close button or a second click on the module closes it.
@@ -51,7 +59,7 @@ At run time:
 The [releases page](https://github.com/nir0k/waybar-menus/releases) has a package built for Fedora 44 on x86_64. It is not signed and does not update by itself.
 
 ```sh
-sudo dnf install https://github.com/nir0k/waybar-menus/releases/download/v0.3.0/waybar-menus-0.3.0-1.fc44.x86_64.rpm
+sudo dnf install https://github.com/nir0k/waybar-menus/releases/download/v0.4.0/waybar-menus-0.4.0-1.fc44.x86_64.rpm
 ```
 
 The package installs into `/usr`, while the examples and commands below assume a source build in `~/.local`. With the package, replace `~/.local/bin/waybar-menus` with `waybar-menus` and take the examples and the Bluetooth script from `/usr/share/waybar-menus/`. Bar icons are written to `~/.local/share/waybar-menus/bar-icons/`. Remove it with `sudo dnf remove waybar-menus`.
@@ -99,7 +107,7 @@ The installer does not change your configuration. Back up your files, then merge
 
 ### Waybar
 
-Add the modules from [`examples/waybar.jsonc`](examples/waybar.jsonc) to `~/.config/waybar/config`, put `"group/audio"` into `modules-left`, `modules-center` or `modules-right`, and append [`examples/waybar.css`](examples/waybar.css) to `~/.config/waybar/style.css`. Then restart Waybar.
+Add the modules from [`examples/waybar.jsonc`](examples/waybar.jsonc) to `~/.config/waybar/config`, put `"group/audio"` and `"group/system"` into `modules-left`, `modules-center` or `modules-right`, and append [`examples/waybar.css`](examples/waybar.css) to `~/.config/waybar/style.css`. Then restart Waybar.
 
 ### Sway
 
@@ -147,6 +155,10 @@ waybar-menus audio status output|input   print Waybar JSON and follow changes
 waybar-menus audio volume up|down        change the default output by 5 %
 waybar-menus audio mute output|input     toggle mute of the default device
 waybar-menus audio export-bar-icons      write the built-in bar icons as SVG files
+waybar-menus system popup                open the system popup, or close the open one
+waybar-menus system status cpu|memory|disk
+                                         print Waybar JSON every 2 seconds
+waybar-menus system export-bar-icons     write its built-in bar icons as SVG files
 ```
 
 The name `audio-control` is a link to the same program and takes the commands without `waybar-menus audio`, as before.
@@ -164,12 +176,18 @@ Preferences are edited on the settings page of the popup and stored in `~/.confi
 | Speaker in the bar | `audio/speaker` | `icon-percent`, `icon` |
 | Volume notification | `audio/notification` | `true`, `false` |
 | Slider volume sound | `audio/feedback` | `true`, `false` |
+| Disk in the bar | `system/disk-mount` | `/`, any mount point |
+| Value of the disk | `system/disk-metric` | `free`, `used` |
+| Boot partitions in the list | `system/show-boot` | `false`, `true` |
+| Processor thresholds (load) | `system/cpu-warning`, `system/cpu-critical` | `70`, `90` |
+| Memory thresholds (in use) | `system/memory-warning`, `system/memory-critical` | `75`, `90` |
+| Disk thresholds (free space) | `system/disk-warning`, `system/disk-critical` | `20`, `10` |
 
 The popup position also applies to the program's own hint, but not to notifications. Palettes apply to the popup only; a palette with a single variant disables the mode choice.
 
 ### Custom icons
 
-To replace an icon without rebuilding, put an SVG with the same name into `~/.config/waybar-menus/icons/`: `VolumeMuted`, `VolumeLow`, `VolumeMedium`, `VolumeHigh`, `Microphone`, `MicrophoneMuted`, `Settings`, `ChevronDown`, `ChevronRight`, `Close`, `Back` or `Reset`. `currentColor` in the file is replaced with the colour in use. The popup picks the files up the next time it opens, and the built-in bar icons are regenerated when Waybar restarts. Notification icons are cached until you log out.
+To replace an icon without rebuilding, put an SVG with the same name into `~/.config/waybar-menus/icons/`: `VolumeMuted`, `VolumeLow`, `VolumeMedium`, `VolumeHigh`, `Microphone`, `MicrophoneMuted`, `Cpu`, `Memory`, `HardDrive`, `Settings`, `ChevronDown`, `ChevronRight`, `Close`, `Back` or `Reset`. `currentColor` in the file is replaced with the colour in use. The popup picks the files up the next time it opens, and the built-in bar icons are regenerated when Waybar restarts. Notification icons are cached until you log out.
 
 ## Troubleshooting
 

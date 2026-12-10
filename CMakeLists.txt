@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(audio-control VERSION 0.2.0 LANGUAGES CXX)
+project(waybar-menus VERSION 0.3.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -14,48 +14,62 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(CANBERRA REQUIRED IMPORTED_TARGET libcanberra)
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse)
 
-add_library(audio-core STATIC src/core/volume.cpp)
-target_include_directories(audio-core PUBLIC src)
-target_link_libraries(audio-core PUBLIC Qt6::Core)
+# Pure volume rules, testable without a session.
+add_library(audio-volume STATIC src/modules/audio/volume.cpp)
+target_include_directories(audio-volume PUBLIC src)
+target_link_libraries(audio-volume PUBLIC Qt6::Core)
 
-qt_add_executable(audio-control
-    src/main.cpp
-    src/audio/audio_service.cpp
-    src/audio/feedback.cpp
-    src/bar/bar_commands.cpp
-    src/bar/bar_icons.cpp
-    src/mixer/level_meter.cpp
-    src/mixer/mixer_window.cpp
-    src/settings/settings.cpp
-    src/ui/icons.cpp
-    src/ui/theme.cpp
-    src/ui/widgets.cpp
-    src/osd/notification.cpp
-    src/osd/osd.cpp
-    src/osd/osd_window.cpp
-    src/popup/apps_section.cpp
-    src/popup/popup_window.cpp
-    src/popup/settings_view.cpp
-    src/popup/sound_view.cpp
+# Sources of the shared core; every module builds on them.
+set(CORE_SOURCES
+    src/core/application.cpp
+    src/core/icons.cpp
+    src/core/notification.cpp
+    src/core/popup_page.h
+    src/core/popup_window.cpp
+    src/core/settings.cpp
+    src/core/settings_view.cpp
+    src/core/theme.cpp
+    src/core/waybar.cpp
+    src/core/widgets.cpp
 )
-target_compile_options(audio-control PRIVATE -Wall -Wextra -Wpedantic)
-target_link_libraries(audio-control PRIVATE audio-core Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Network LayerShellQt::Interface KF6::PulseAudioQt PkgConfig::CANBERRA PkgConfig::PULSE)
+set(AUDIO_SOURCES
+    src/modules/audio/apps_section.cpp
+    src/modules/audio/audio_service.cpp
+    src/modules/audio/bar_commands.cpp
+    src/modules/audio/bar_icons.cpp
+    src/modules/audio/feedback.cpp
+    src/modules/audio/glyphs.cpp
+    src/modules/audio/level_meter.cpp
+    src/modules/audio/mixer_window.cpp
+    src/modules/audio/module.cpp
+    src/modules/audio/notification.cpp
+    src/modules/audio/osd.cpp
+    src/modules/audio/osd_window.cpp
+    src/modules/audio/preferences.cpp
+    src/modules/audio/settings_section.cpp
+    src/modules/audio/sound_view.cpp
+    src/modules/audio/volume_widgets.cpp
+)
+
+qt_add_executable(waybar-menus src/main.cpp ${CORE_SOURCES} ${AUDIO_SOURCES})
+target_compile_options(waybar-menus PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(waybar-menus PRIVATE audio-volume Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Network LayerShellQt::Interface KF6::PulseAudioQt PkgConfig::CANBERRA PkgConfig::PULSE)
 
 set(AUDIO_ICONS VolumeMuted VolumeLow VolumeMedium VolumeHigh Microphone MicrophoneMuted Settings ChevronDown ChevronRight Close Back Reset)
 set(AUDIO_ICON_FILES "")
 foreach(name IN LISTS AUDIO_ICONS)
     list(APPEND AUDIO_ICON_FILES icons/${name}.svg)
 endforeach()
-qt_add_resources(audio-control icons PREFIX / FILES ${AUDIO_ICON_FILES})
-qt_add_translations(audio-control TS_FILES i18n/audio-control_ru.ts RESOURCE_PREFIX /i18n)
+qt_add_resources(waybar-menus icons PREFIX / FILES ${AUDIO_ICON_FILES})
+qt_add_translations(waybar-menus TS_FILES i18n/waybar-menus_ru.ts RESOURCE_PREFIX /i18n)
 
 enable_testing()
 find_package(Qt6 REQUIRED COMPONENTS Test)
 qt_add_executable(test_volume tests/test_volume.cpp)
-target_link_libraries(test_volume PRIVATE audio-core Qt6::Test)
+target_link_libraries(test_volume PRIVATE audio-volume Qt6::Test)
 add_test(NAME volume COMMAND test_volume)
-qt_add_executable(test_slider tests/test_slider.cpp src/ui/widgets.cpp src/ui/theme.cpp src/ui/icons.cpp src/settings/settings.cpp)
-target_link_libraries(test_slider PRIVATE audio-core Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Test)
+qt_add_executable(test_slider tests/test_slider.cpp src/modules/audio/volume_widgets.cpp src/core/widgets.cpp src/core/theme.cpp src/core/icons.cpp src/core/settings.cpp)
+target_link_libraries(test_slider PRIVATE audio-volume Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Test)
 add_test(NAME slider COMMAND test_slider)
 set_tests_properties(slider PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 # Maintainer check, absent from the published sources: the palettes must match their definitions.
@@ -66,7 +80,17 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_palettes.py AND EXISTS ${DE
 endif()
 add_test(NAME bluetooth_autoswitch COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_bluetooth_autoswitch.sh)
 
-install(TARGETS audio-control RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(PROGRAMS scripts/bluetooth_audio_autoswitch.sh DESTINATION ${CMAKE_INSTALL_DATADIR}/audio-control)
-install(DIRECTORY examples DESTINATION ${CMAKE_INSTALL_DATADIR}/audio-control)
-install(FILES LICENSE THIRD-PARTY-NOTICES.md icons/Bootstrap-Icons-MIT.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/audio-control)
+add_test(NAME legacy_command COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_legacy_command.sh $<TARGET_FILE:waybar-menus>)
+
+# Names kept for configurations written for audio-control: the command and the script.
+set(COMPAT_DIR ${CMAKE_CURRENT_BINARY_DIR}/compat)
+file(MAKE_DIRECTORY ${COMPAT_DIR})
+file(CREATE_LINK waybar-menus ${COMPAT_DIR}/audio-control SYMBOLIC)
+file(CREATE_LINK ../waybar-menus/bluetooth_audio_autoswitch.sh ${COMPAT_DIR}/bluetooth_audio_autoswitch.sh SYMBOLIC)
+
+install(TARGETS waybar-menus RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES ${COMPAT_DIR}/audio-control DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(PROGRAMS scripts/bluetooth_audio_autoswitch.sh DESTINATION ${CMAKE_INSTALL_DATADIR}/waybar-menus)
+install(FILES ${COMPAT_DIR}/bluetooth_audio_autoswitch.sh DESTINATION ${CMAKE_INSTALL_DATADIR}/audio-control)
+install(DIRECTORY examples DESTINATION ${CMAKE_INSTALL_DATADIR}/waybar-menus)
+install(FILES LICENSE THIRD-PARTY-NOTICES.md icons/Bootstrap-Icons-MIT.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/waybar-menus)

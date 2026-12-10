@@ -26,9 +26,9 @@
   padding-right: 6px;
   background-position: center;
 }
-#custom-audio-output.VolumeMuted { background-image: url("../../.local/share/audio-control/bar-icons/VolumeMuted.svg"); }
-#custom-audio-output.VolumeLow { background-image: url("../../.local/share/audio-control/bar-icons/VolumeLow.svg"); }
-#custom-audio-output.VolumeMedium { background-image: url("../../.local/share/audio-control/bar-icons/VolumeMedium.svg"); }
-#custom-audio-output.VolumeHigh { background-image: url("../../.local/share/audio-control/bar-icons/VolumeHigh.svg"); }
-#custom-audio-input.Microphone { background-image: url("../../.local/share/audio-control/bar-icons/Microphone.svg"); }
-#custom-audio-input.MicrophoneMuted { background-image: url("../../.local/share/audio-control/bar-icons/MicrophoneMuted.svg"); }
+#custom-audio-output.VolumeMuted { background-image: url("../../.local/share/waybar-menus/bar-icons/VolumeMuted.svg"); }
+#custom-audio-output.VolumeLow { background-image: url("../../.local/share/waybar-menus/bar-icons/VolumeLow.svg"); }
+#custom-audio-output.VolumeMedium { background-image: url("../../.local/share/waybar-menus/bar-icons/VolumeMedium.svg"); }
+#custom-audio-output.VolumeHigh { background-image: url("../../.local/share/waybar-menus/bar-icons/VolumeHigh.svg"); }
+#custom-audio-input.Microphone { background-image: url("../../.local/share/waybar-menus/bar-icons/Microphone.svg"); }
+#custom-audio-input.MicrophoneMuted { background-image: url("../../.local/share/waybar-menus/bar-icons/MicrophoneMuted.svg"); }

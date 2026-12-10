@@ -1,6 +1,8 @@
-# waybar-audio-control
+# waybar-menus
 
-Speaker and microphone control for [Waybar](https://github.com/Alexays/Waybar) on [Sway](https://swaywm.org/): two bar modules, media key commands and a small popup with levels, device selection and per-application volume. The program and its command are called `audio-control`. It is written in C++20 with Qt 6 Widgets, layer-shell-qt and pulseaudio-qt, and its interface is available in English and Russian.
+Menus for [Waybar](https://github.com/Alexays/Waybar) on [Sway](https://swaywm.org/), each a module of one program, `waybar-menus`. The first and so far only module is `audio`: two bar modules for the speaker and the microphone, media key commands and a small popup with levels, device selection and per-application volume. It is written in C++20 with Qt 6 Widgets, layer-shell-qt and pulseaudio-qt, and its interface is available in English and Russian.
+
+The project was called `waybar-audio-control` until version 0.3.0; see [Upgrading from audio-control](#upgrading-from-audio-control).
 
 ![Bar modules](docs/screenshots/bar.png)
 
@@ -46,21 +48,32 @@ At run time:
 
 ## Install the RPM
 
-The [releases page](https://github.com/nir0k/waybar-audio-control/releases) has a package built for Fedora 44 on x86_64. It is not signed and does not update by itself.
+The [releases page](https://github.com/nir0k/waybar-menus/releases) has a package built for Fedora 44 on x86_64. It is not signed and does not update by itself.
 
 ```sh
-sudo dnf install https://github.com/nir0k/waybar-audio-control/releases/download/v0.2.0/waybar-audio-control-0.2.0-1.fc44.x86_64.rpm
+sudo dnf install https://github.com/nir0k/waybar-menus/releases/download/v0.3.0/waybar-menus-0.3.0-1.fc44.x86_64.rpm
 ```
 
-The package installs into `/usr`, while the examples and commands below assume a source build in `~/.local`. With the package, replace `~/.local/bin/audio-control` with `audio-control` and take the examples and the Bluetooth script from `/usr/share/audio-control/`. Bar icons are still written to `~/.local/share/audio-control/bar-icons/`. Remove it with `sudo dnf remove waybar-audio-control`.
+The package installs into `/usr`, while the examples and commands below assume a source build in `~/.local`. With the package, replace `~/.local/bin/waybar-menus` with `waybar-menus` and take the examples and the Bluetooth script from `/usr/share/waybar-menus/`. Bar icons are written to `~/.local/share/waybar-menus/bar-icons/`. Remove it with `sudo dnf remove waybar-menus`.
 
-To build the package yourself, see [`packaging/waybar-audio-control.spec`](packaging/waybar-audio-control.spec).
+To build the package yourself, see [`packaging/waybar-menus.spec`](packaging/waybar-menus.spec).
+
+## Upgrading from audio-control
+
+The `waybar-menus` package replaces `waybar-audio-control`; install it with `sudo dnf install` as above and restart Waybar. Existing configurations keep working:
+
+- The `audio-control` command and its arguments stay as a link to `waybar-menus`.
+- `/usr/share/audio-control/bluetooth_audio_autoswitch.sh` stays as a link to the script.
+- On the first run the settings and custom icons in `~/.config/audio-control/` are copied to `~/.config/waybar-menus/`. The old files are not changed or deleted, and later edits to them have no effect.
+- While `~/.local/share/audio-control/bar-icons/` exists, the built-in bar icons are written there too, so an older `style.css` keeps showing them.
+
+To move to the new names, use the commands and paths of the current [`examples`](examples). A window rule for the sound settings window has to match the new application id `waybar-menus-mixer`.
 
 ## Build, test and install
 
 ```sh
-git clone https://github.com/nir0k/waybar-audio-control.git
-cd waybar-audio-control
+git clone https://github.com/nir0k/waybar-menus.git
+cd waybar-menus
 cmake --preset release
 cmake --build build
 ctest --preset release
@@ -71,10 +84,12 @@ The preset installs into `~/.local`:
 
 | Path | Content |
 | --- | --- |
-| `~/.local/bin/audio-control` | The program |
-| `~/.local/share/audio-control/bluetooth_audio_autoswitch.sh` | The optional Bluetooth script |
-| `~/.local/share/audio-control/examples/` | Waybar and Sway configuration examples |
-| `~/.local/share/licenses/audio-control/` | License and third-party notices |
+| `~/.local/bin/waybar-menus` | The program |
+| `~/.local/bin/audio-control` | Link to the program for older configurations |
+| `~/.local/share/waybar-menus/bluetooth_audio_autoswitch.sh` | The optional Bluetooth script |
+| `~/.local/share/audio-control/bluetooth_audio_autoswitch.sh` | Link to the script for older configurations |
+| `~/.local/share/waybar-menus/examples/` | Waybar and Sway configuration examples |
+| `~/.local/share/licenses/waybar-menus/` | License and third-party notices |
 
 For another location add `-DCMAKE_INSTALL_PREFIX=/your/prefix` to the first `cmake` command and adjust the paths in the examples.
 
@@ -126,37 +141,39 @@ The look in the screenshot comes from these `dunstrc` settings:
 ## Commands
 
 ```
-audio-control popup                 open the popup, or close the open one
-audio-control mixer                 open the sound settings window, or focus the open one
-audio-control status output|input   print Waybar JSON and follow changes
-audio-control volume up|down        change the default output by 5 %
-audio-control mute output|input     toggle mute of the default device
-audio-control export-bar-icons      write the built-in bar icons as SVG files
+waybar-menus audio popup                 open the popup, or close the open one
+waybar-menus audio mixer                 open the sound settings window, or focus the open one
+waybar-menus audio status output|input   print Waybar JSON and follow changes
+waybar-menus audio volume up|down        change the default output by 5 %
+waybar-menus audio mute output|input     toggle mute of the default device
+waybar-menus audio export-bar-icons      write the built-in bar icons as SVG files
 ```
+
+The name `audio-control` is a link to the same program and takes the commands without `waybar-menus audio`, as before.
 
 ## Configuration
 
-Preferences are edited on the settings page of the popup and stored in `~/.config/audio-control/settings.ini`.
+Preferences are edited on the settings page of the popup and stored in `~/.config/waybar-menus/settings.ini`. The page has a "General" section shared by all modules and one section per module.
 
-| Setting | Key | Values (default first) |
+| Setting | Group and key | Values (default first) |
 | --- | --- | --- |
-| Popup position | `popup/position` | `top-right`, `top-left`, `top-center`, `bottom-right`, `bottom-left` |
-| Speaker in the bar | `bar/speaker` | `icon-percent`, `icon` |
-| Bar icons: Nerd Font or Built-in | `bar/icons` | `current` (Nerd Font), `design-system` (built-in) |
-| Volume notification | `osd/enabled` | `true`, `false` |
-| Slider volume sound | `sound/feedback` | `true`, `false` |
-| Palette | `popup/palette` | `warm`, `github`, `github-dimmed`, `monokai` |
-| Mode | `popup/theme` | `system`, `light`, `dark` |
+| Popup position | `appearance/popup-position` | `top-right`, `top-left`, `top-center`, `bottom-right`, `bottom-left` |
+| Bar icons: Nerd Font or Built-in | `appearance/bar-icons` | `current` (Nerd Font), `design-system` (built-in) |
+| Palette | `appearance/palette` | `warm`, `github`, `github-dimmed`, `monokai` |
+| Mode | `appearance/theme` | `system`, `light`, `dark` |
+| Speaker in the bar | `audio/speaker` | `icon-percent`, `icon` |
+| Volume notification | `audio/notification` | `true`, `false` |
+| Slider volume sound | `audio/feedback` | `true`, `false` |
 
 The popup position also applies to the program's own hint, but not to notifications. Palettes apply to the popup only; a palette with a single variant disables the mode choice.
 
 ### Custom icons
 
-To replace an icon without rebuilding, put an SVG with the same name into `~/.config/audio-control/icons/`: `VolumeMuted`, `VolumeLow`, `VolumeMedium`, `VolumeHigh`, `Microphone`, `MicrophoneMuted`, `Settings`, `ChevronDown`, `ChevronRight`, `Close`, `Back` or `Reset`. `currentColor` in the file is replaced with the colour in use. The popup picks the files up the next time it opens, and the built-in bar icons are regenerated when Waybar restarts. Notification icons are cached until you log out.
+To replace an icon without rebuilding, put an SVG with the same name into `~/.config/waybar-menus/icons/`: `VolumeMuted`, `VolumeLow`, `VolumeMedium`, `VolumeHigh`, `Microphone`, `MicrophoneMuted`, `Settings`, `ChevronDown`, `ChevronRight`, `Close`, `Back` or `Reset`. `currentColor` in the file is replaced with the colour in use. The popup picks the files up the next time it opens, and the built-in bar icons are regenerated when Waybar restarts. Notification icons are cached until you log out.
 
 ## Troubleshooting
 
-- **The modules do not appear.** Run `~/.local/bin/audio-control status output` in a terminal: it should print a JSON line. Check that `group/audio` is listed in one of the module lists and run `waybar` from a terminal to see configuration errors.
+- **The modules do not appear.** Run `~/.local/bin/waybar-menus audio status output` in a terminal: it should print a JSON line. Check that `group/audio` is listed in one of the module lists and run `waybar` from a terminal to see configuration errors.
 - **Squares instead of icons.** Install a Nerd Font and check `font-family` in the style sheet, or choose the built-in bar icons.
 - **The built-in bar icons are missing or invisible.** The paths in `waybar.css` assume the style sheet is in `~/.config/waybar/`. The icons are dark and need a light background.
 - **Media keys change the volume twice or not at all.** Remove other bindings of the same keys from the Sway configuration.
@@ -170,7 +187,8 @@ Remove the lines you added to the Waybar and Sway configuration, stop the Blueto
 
 ```sh
 xargs -d '\n' rm -f < build/install_manifest.txt
-rm -rf ~/.local/share/audio-control ~/.local/share/licenses/audio-control ~/.config/audio-control
+rm -rf ~/.local/share/waybar-menus ~/.local/share/licenses/waybar-menus ~/.config/waybar-menus
+rm -rf ~/.local/share/audio-control ~/.config/audio-control
 ```
 
 ## Known limitations

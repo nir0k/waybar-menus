@@ -1,0 +1,68 @@
+Name:           waybar-menus
+Version:        0.3.0
+Release:        1%{?dist}
+Summary:        Menus for Waybar on Sway: speaker and microphone control
+License:        MIT
+URL:            https://github.com/nir0k/waybar-menus
+Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
+
+Obsoletes:      waybar-audio-control < 0.3.0
+Provides:       waybar-audio-control = %{version}-%{release}
+
+BuildRequires:  cmake >= 3.28
+BuildRequires:  gcc-c++
+BuildRequires:  cmake(Qt6Core)
+BuildRequires:  cmake(Qt6Gui)
+BuildRequires:  cmake(Qt6Widgets)
+BuildRequires:  cmake(Qt6Svg)
+BuildRequires:  cmake(Qt6DBus)
+BuildRequires:  cmake(Qt6Network)
+BuildRequires:  cmake(Qt6LinguistTools)
+BuildRequires:  cmake(Qt6Test)
+BuildRequires:  cmake(LayerShellQt)
+BuildRequires:  cmake(KF6PulseAudioQt)
+BuildRequires:  pkgconfig(libcanberra)
+BuildRequires:  pkgconfig(libpulse)
+
+Recommends:     waybar
+Recommends:     sway
+Recommends:     pulseaudio-utils
+Recommends:     sound-theme-freedesktop
+
+%description
+Menus for Waybar. The audio module has two bar modules for the speaker and the
+microphone, media key commands, a popup with levels, device selection and
+per-application volume, and a sound settings window with ports and card
+profiles. The commands of audio-control, which it replaces, keep working.
+
+%prep
+%autosetup -n %{name}-%{version}
+
+%build
+%cmake
+%cmake_build
+
+%install
+%cmake_install
+
+%check
+%ctest
+
+%files
+%license %{_datadir}/licenses/waybar-menus/
+%doc README.md
+%{_bindir}/waybar-menus
+%{_bindir}/audio-control
+%{_datadir}/waybar-menus/
+%{_datadir}/audio-control/
+
+%changelog
+* Thu Dec 10 2026 nir0k <57006970+nir0k@users.noreply.github.com> - 0.3.0-1
+- Rename waybar-audio-control to waybar-menus and split the shared core from the audio module
+- Keep the audio-control command and script paths and migrate its settings
+
+* Thu Dec 10 2026 nir0k <57006970+nir0k@users.noreply.github.com> - 0.2.0-1
+- Add the sound settings window and the volume change sound
+
+* Thu Dec 10 2026 nir0k <57006970+nir0k@users.noreply.github.com> - 0.1.0-1
+- Initial package

@@ -1,4 +1,5 @@
-#include "ui/widgets.h"
+#include "core/widgets.h"
+#include "modules/audio/volume_widgets.h"
 
 #include <QScrollArea>
 #include <QScrollBar>

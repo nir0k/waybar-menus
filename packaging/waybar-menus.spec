@@ -32,11 +32,13 @@ Recommends:     sound-theme-freedesktop
 
 %description
 Menus for Waybar. The time module has two clocks and a popup with time zones,
-a calendar and holidays. The system module shows processor, memory and disks in the
-bar and in a popup with their history. The audio module has two bar modules for the speaker and the
-microphone, media key commands, a popup with levels, device selection and
+a calendar and holidays. The system module shows processor, memory, GPU and
+disks in the bar and in a popup with their history, and temperatures in a module
+and popup of their own. The audio module has two bar modules for the speaker and
+the microphone, media key commands, a popup with levels, device selection and
 per-application volume, and a sound settings window with ports and card
-profiles. The commands of audio-control, which it replaces, keep working.
+profiles. The settings of all modules are in one popup. The commands of
+audio-control, which it replaces, keep working.
 
 %prep
 %autosetup -n %{name}-%{version}

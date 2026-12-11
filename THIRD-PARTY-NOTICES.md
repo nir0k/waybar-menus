@@ -6,4 +6,4 @@
 
 The remaining icons in `icons/` are part of this project.
 
-Qt, layer-shell-qt and pulseaudio-qt are linked dynamically and are not distributed with this project; each has its own license.
+Qt, layer-shell-qt, pulseaudio-qt, KHolidays, libpulse and libcanberra are linked dynamically and are not distributed with this project; each has its own license.

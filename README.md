@@ -1,18 +1,12 @@
 # waybar-menus
 
-Menus for [Waybar](https://github.com/Alexays/Waybar) on [Sway](https://swaywm.org/), each a module of one program, `waybar-menus`. There are three modules. `time` is the local clock and a second one for another time zone, with a popup of time zones, a month calendar and holidays. `system` shows processor load, memory and disk space in the bar and opens a popup with their history, the heaviest processes and every partition. `audio` is two bar modules for the speaker and the microphone, media key commands and a small popup with levels, device selection and per-application volume. It is written in C++20 with Qt 6 Widgets, layer-shell-qt, pulseaudio-qt and KHolidays, and its interface is available in English and Russian.
+Menus for [Waybar](https://github.com/Alexays/Waybar) on [Sway](https://swaywm.org/), each a module of one program, `waybar-menus`. There are three modules. `time` is the local clock and a second one for another time zone, with a popup of time zones, a month calendar and holidays. `system` shows processor load, memory, GPU load and disk space in the bar and opens a popup with their history, the heaviest processes and every partition; it also has a temperature module with a popup of its own. `audio` is two bar modules for the speaker and the microphone, media key commands and a small popup with levels, device selection and per-application volume. It is written in C++20 with Qt 6 Widgets, layer-shell-qt, pulseaudio-qt and KHolidays, and its interface is available in English and Russian.
 
 The project was called `waybar-audio-control` until version 0.3.0; see [Upgrading from audio-control](#upgrading-from-audio-control).
 
-![Bar modules](docs/screenshots/bar.png)
+<img src="docs/screenshots/bar.png" width="602" alt="The bar modules: temperatures, system, sound and the two clocks">
 
-| Sound popup | Settings |
-| --- | --- |
-| ![Popup](docs/screenshots/popup.png) | ![Settings](docs/screenshots/settings.png) |
-
-![Sound settings window](docs/screenshots/sound-settings.png)
-
-![Volume notification](docs/screenshots/notification.png)
+The screenshots show the Warm palette in dark mode with the example bar style. They were taken in an isolated session with invented sound devices, applications and processes.
 
 ## Time module
 
@@ -20,6 +14,8 @@ The project was called `waybar-audio-control` until version 0.3.0; see [Upgradin
 - A click on either opens one popup: the current time and date, the chosen time zones with their difference from yours, and a month calendar. The arrows, the wheel over the calendar and Page Up and Page Down change the month; "Today" or Home returns. It closes like the audio popup.
 - The settings choose the date format of the bar, 12 or 24 hours, the second zone and its label, further zones for the popup, the first day of the week and week numbers.
 - Holidays come from [KHolidays](https://invent.kde.org/frameworks/kholidays). Any number of its regional calendars can be added; days off are red and have a dot, the names are listed under the month and shown in a tooltip, in the language of the calendar. Observances that are working days can be marked too. Working days moved by a government decree may be missing. Events of personal calendars are not shown.
+
+<img src="docs/screenshots/calendar.png" width="308" alt="The calendar popup with further time zones, week numbers and holidays">
 
 ## System module
 
@@ -31,6 +27,14 @@ The project was called `waybar-audio-control` until version 0.3.0; see [Upgradin
 - The history lives in the runtime directory of the session, so it starts empty after a login. It is collected by the bar modules, without a separate daemon; a pause shows as a gap.
 - A filesystem on a block device is listed once, at its shortest mount point. `/boot` and `/boot/efi` are hidden unless enabled; `tmpfs` and zram are not listed.
 
+<img src="docs/screenshots/system.png" width="830" alt="The system popup with processor, memory, GPU and disks">
+
+<img src="docs/screenshots/temperatures.png" width="420" alt="The temperature popup with graphs of the processor and the graphics card">
+
+The bar with values past their thresholds (lowered for the picture): yellow is a warning, coral red is critical.
+
+<img src="docs/screenshots/bar-thresholds.png" width="602" alt="The bar with warning and critical values">
+
 ## Features of the audio module
 
 - The bar shows the speaker (icon, optionally with percent) and the microphone (on or off). Scrolling over the speaker changes the volume by 5 %; scrolling over the microphone does nothing.
@@ -38,13 +42,25 @@ The project was called `waybar-audio-control` until version 0.3.0; see [Upgradin
 - The popup has a slider and a mute button for the speaker, the microphone and each application that is playing. A click on a slider's track jumps to that point.
 - Choosing a device makes it the default and moves the streams that are already running. A device with several ports is listed once per port; a port with nothing plugged in is shown but cannot be selected.
 - The reset button next to "Applications" returns every application to 100 % and unmutes it; devices are not changed.
-- The "Sound settings" window has three tabs. "Output" and "Input" show every device with its volume, mute, default choice, port and card profile (for example the Bluetooth codec or headset mode, or Pro Audio); inputs also have a live level meter, and the window records from the inputs only while the "Input" tab is on screen. Devices with nothing plugged in are dimmed, marked "Not connected" and listed last. "Applications" holds the volume of every application and the "Reset levels" button. The window replaces `pavucontrol` for these tasks. Ctrl+Tab switches tabs.
+- The "Sound settings" window has three tabs. "Output" and "Input" show every device with its volume, mute, default choice, port and card profile (for example the Bluetooth codec or headset mode, or Pro Audio); the port choice appears when a device has more than one port; inputs also have a live level meter, and the window records from the inputs only while the "Input" tab is on screen. Devices with nothing plugged in are dimmed, marked "Not connected" and listed last. "Applications" holds the volume of every application and the "Reset levels" button. The window replaces `pavucontrol` for these tasks. Ctrl+Tab switches tabs.
 - Releasing or clicking a speaker slider in the popup or the window, or adjusting it with the keyboard or wheel, plays the desktop theme's volume sound on that output. It can be switched off. Scrolling on the bar and the media keys stay silent.
 - In a list that can be scrolled (the sound settings window, a long application list in the popup) the wheel scrolls the list and does not change the slider under the pointer.
 - The controls stop at 100 %. Reaching 0 % mutes; raising the volume or unmuting restores sound.
 - A volume or mute change made from the bar or the media keys sends a desktop notification with a progress bar that replaces the previous one. Without a notification service the program shows its own hint instead. Nothing is shown while the popup is open, and the notification can be switched off.
 - Optionally, a Bluetooth headset becomes the default output and input once, when it connects. A choice you make afterwards is kept (see [Known limitations](#known-limitations)).
-- Four colour palettes for the popup: Warm, GitHub, GitHub Dimmed and Monokai.
+- Four colour palettes, shared by the popups and windows of all modules: Warm, GitHub, GitHub Dimmed and Monokai.
+
+| Sound popup | Volume notification |
+| --- | --- |
+| <img src="docs/screenshots/popup.png" width="336" alt="The sound popup"> | <img src="docs/screenshots/notification.png" width="306" alt="A volume notification of dunst"> |
+
+The sound settings window:
+
+| Output | Input |
+| --- | --- |
+| <img src="docs/screenshots/sound-settings.png" width="400" alt="The Output tab: default device, port, card profile and a device that is not connected"> | <img src="docs/screenshots/sound-settings-input.png" width="400" alt="The Input tab with level meters"> |
+| Applications | Card profile list |
+| <img src="docs/screenshots/sound-settings-applications.png" width="400" alt="The Applications tab"> | <img src="docs/screenshots/sound-settings-profiles.png" width="400" alt="The open list of profiles of a headset"> |
 
 ## Requirements
 
@@ -181,6 +197,8 @@ The name `audio-control` is a link to the same program and takes the commands wi
 ## Configuration
 
 Preferences are edited in one settings popup and stored in `~/.config/waybar-menus/settings.ini`. It lists its sections at the left: "General", shared by all modules, "Sound", "System" (processor, GPU, memory and disks), "Temperatures" and "Time". "Temperatures" is absent without a processor or GPU sensor. The gear in a popup closes the popup and opens the settings on the section of that popup; `waybar-menus settings` with another section switches the open card to it. Changes apply at once. It is a popup card like the others, not a window: it stands at the "Popup position", moves there as soon as that setting changes, scrolls where the output is too low or narrow, and closes with its close button, Escape or a click outside. Sway window rules do not apply to it. Ctrl+Tab and Ctrl+Shift+Tab switch sections. The sound settings window with devices, ports and profiles is a separate, normal window.
+
+<img src="docs/screenshots/settings.png" width="644" alt="The settings popup on the General section">
 
 The language is the one of the system, English or Russian, chosen in "General". It applies at once to the open settings and the bar modules, and to another popup or the sound settings window the next time it opens. Month and day names and number formats follow it; the date in the bar stays English, and the "As the system" first day of the week follows the system locale.
 

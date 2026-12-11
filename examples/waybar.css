@@ -95,6 +95,32 @@
 }
 #custom-system-temperature.Temperature { background-image: url("../../.local/share/waybar-menus/bar-icons/Temperature.svg"); }
 
+/* Bluetooth: off, on and connected differ by the icon; without a service or adapter the icon is dimmed. */
+#custom-bluetooth {
+  background-color: #3a5f95;
+  color: #ebdbb2;
+  font-family: "FiraCode Nerd Font", "Symbols Nerd Font Mono", monospace;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+#custom-bluetooth.unavailable { color: #a8a89c; }
+/* Only for the "Built-in" bar icons setting. */
+#custom-bluetooth.design {
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+  background-position: 3px center;
+  padding-left: 22px;
+}
+#custom-bluetooth.design.icon-only {
+  min-width: 16px;
+  padding-left: 6px;
+  background-position: center;
+}
+#custom-bluetooth.Bluetooth { background-image: url("../../.local/share/waybar-menus/bar-icons/Bluetooth.svg"); }
+#custom-bluetooth.BluetoothConnected { background-image: url("../../.local/share/waybar-menus/bar-icons/BluetoothConnected.svg"); }
+#custom-bluetooth.BluetoothOff { background-image: url("../../.local/share/waybar-menus/bar-icons/BluetoothOff.svg"); }
+#custom-bluetooth.unavailable.BluetoothOff { background-image: url("../../.local/share/waybar-menus/bar-icons/BluetoothOff-unavailable.svg"); }
+
 /* The clocks. */
 #custom-time-local,
 #custom-time-second {

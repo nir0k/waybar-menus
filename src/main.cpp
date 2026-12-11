@@ -2,6 +2,8 @@
 #include "modules/audio/module.h"
 #include "modules/audio/preferences.h"
 #include "modules/audio/settings_section.h"
+#include "modules/bluetooth/module.h"
+#include "modules/bluetooth/settings_section.h"
 #include "modules/system/module.h"
 #include "modules/system/settings_section.h"
 #include "modules/time/module.h"
@@ -34,7 +36,9 @@ int usage(bool legacy)
             out << lead << "waybar-menus system " << command << '\n';
         for (const char *command : {"calendar", "status local|second"})
             out << lead << "waybar-menus time " << command << '\n';
-        out << lead << "waybar-menus settings [general|audio|system|temperature|time]\n";
+        for (const char *command : {"popup", "status", "export-bar-icons"})
+            out << lead << "waybar-menus bluetooth " << command << '\n';
+        out << lead << "waybar-menus settings [general|audio|system|temperature|time|bluetooth]\n";
     }
     return 2;
 }
@@ -61,14 +65,15 @@ int main(int argc, char **argv)
         const QList<ui::SettingsTab> tabs{
             {"general", [] { return QCoreApplication::translate("ui::General", "General"); }, ui::addGeneralSettings,
              QStringLiteral("Settings")},
-            audio::settingsTab(), sys::settingsTab(), sys::temperatureSettingsTab(), clk::settingsTab()};
+            audio::settingsTab(), sys::settingsTab(), sys::temperatureSettingsTab(), clk::settingsTab(),
+            bt::settingsTab()};
         const QByteArray tab = argc > 2 ? argv[2] : "";
         const int status = ui::runSettings(argc, argv, tab, tabs);
         return status == 2 ? usage(legacy) : status;
     }
-    if (module != "audio" && module != "system" && module != "time")
+    if (module != "audio" && module != "system" && module != "time" && module != "bluetooth")
         return usage(legacy);
-    const auto run = module == "audio" ? audio::run : module == "time" ? clk::run : sys::run;
+    const auto run = module == "audio" ? audio::run : module == "time" ? clk::run : module == "system" ? sys::run : bt::run;
     const int status = run(argc, argv, command, argument);
     return status == 2 ? usage(legacy) : status;
 }

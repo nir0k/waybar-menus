@@ -1,12 +1,12 @@
 # waybar-menus
 
-Menus for [Waybar](https://github.com/Alexays/Waybar) on [Sway](https://swaywm.org/), each a module of one program, `waybar-menus`. There are three modules. `time` is the local clock and a second one for another time zone, with a popup of time zones, a month calendar and holidays. `system` shows processor load, memory, GPU load and disk space in the bar and opens a popup with their history, the heaviest processes and every partition; it also has a temperature module with a popup of its own. `audio` is two bar modules for the speaker and the microphone, media key commands and a small popup with levels, device selection and per-application volume. It is written in C++20 with Qt 6 Widgets, layer-shell-qt, pulseaudio-qt and KHolidays, and its interface is available in English and Russian.
+Menus for [Waybar](https://github.com/Alexays/Waybar) on [Sway](https://swaywm.org/), each a module of one program, `waybar-menus`. There are four modules. `time` is the local clock and a second one for another time zone, with a popup of time zones, a month calendar and holidays. `system` shows processor load, memory, GPU load and disk space in the bar and opens a popup with their history, the heaviest processes and every partition; it also has a temperature module with a popup of its own. `bluetooth` is a bar icon with a popup to switch Bluetooth, connect devices and pair new ones. `audio` is two bar modules for the speaker and the microphone, media key commands and a small popup with levels, device selection and per-application volume. It is written in C++20 with Qt 6 Widgets, layer-shell-qt, pulseaudio-qt and KHolidays, talks to BlueZ over D-Bus, and its interface is available in English and Russian.
 
 The project was called `waybar-audio-control` until version 0.3.0; see [Upgrading from audio-control](#upgrading-from-audio-control).
 
 <img src="docs/screenshots/bar.png" width="602" alt="The bar modules: temperatures, system, sound and the two clocks">
 
-The screenshots show the Warm palette in dark mode with the example bar style. They were taken in an isolated session with invented sound devices, applications and processes.
+The screenshots show the Warm palette in dark mode with the example bar style. They were taken in an isolated session with invented sound devices, Bluetooth devices, applications and processes.
 
 ## Time module
 
@@ -34,6 +34,20 @@ The screenshots show the Warm palette in dark mode with the example bar style. T
 The bar with values past their thresholds (lowered for the picture): yellow is a warning, coral red is critical.
 
 <img src="docs/screenshots/bar-thresholds.png" width="602" alt="The bar with warning and critical values">
+
+## Bluetooth module
+
+- One bar icon with three states: off, on with nothing connected, and connected. Without an adapter or the Bluetooth service it shows the dimmed "off" icon and picks the service up when it appears. The battery charge is shown next to the icon only when exactly one device is connected and BlueZ reports it; the tooltip lists the connected devices.
+- A click opens a popup with the power switch, the connected devices with their charge, and the paired devices with "Connect" or "Disconnect". The bin button forgets a device after a confirmation that names it. Each device has an icon of its type.
+- Switching off blocks the radio with `rfkill` and powers the adapter down, so Bluetooth stays off after a restart; switching on removes a software block, also one made by another program. A hardware switch or key cannot be overridden: the popup says so.
+- "Add device" shows nearby devices that announce a name. Search, visibility and pairing of this computer are on only while this view is open and are restored when it is left or the popup closes. A phone can also start the pairing from its side while the view is open.
+- Pairing asks for a PIN or passkey, shows the code to type, or asks to compare codes. The paired device is trusted, so it may reconnect by itself, and is connected. While a pairing is in progress a click outside the popup does not close it; Escape and the close button cancel the pairing.
+- The popup answers pairing requests only while it is open. Closed, the module handles none; another Bluetooth agent in the session, such as the one of Blueman, keeps working as before.
+- It needs no tray applet. The audio profile of a headset is chosen in the sound settings window.
+
+| Devices | Adding a device |
+| --- | --- |
+| <img src="docs/screenshots/bluetooth.png" width="392" alt="The Bluetooth popup with a connected headset and paired devices"> | <img src="docs/screenshots/bluetooth-add.png" width="392" alt="The view for adding a device, asking to compare a code"> |
 
 ## Features of the audio module
 
@@ -66,10 +80,10 @@ The sound settings window:
 
 Tested on Fedora 44 with Sway 1.11, Waybar 0.15 and PipeWire with `pipewire-pulse` and WirePlumber. Other distributions, compositors and sound servers have not been tested.
 
-To build you need a C++20 compiler, CMake 3.28 or newer, Ninja, Qt 6.8 or newer (Base, Svg, Tools), layer-shell-qt 6, pulseaudio-qt 1.6 or newer, KHolidays 6, libpulse and libcanberra. On Fedora:
+To build you need a C++20 compiler, CMake 3.28 or newer, Ninja, Qt 6.8 or newer (Base, Svg, Tools), layer-shell-qt 6, pulseaudio-qt 1.6 or newer, KHolidays 6, libpulse and libcanberra. The tests also need `dbus-run-session`. On Fedora:
 
 ```sh
-sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtsvg-devel qt6-qttools-devel qt6-linguist layer-shell-qt-devel pulseaudio-qt-qt6-devel kf6-kholidays-devel pulseaudio-libs-devel libcanberra-devel
+sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtsvg-devel qt6-qttools-devel qt6-linguist layer-shell-qt-devel pulseaudio-qt-qt6-devel kf6-kholidays-devel pulseaudio-libs-devel libcanberra-devel dbus-daemon
 ```
 
 At run time:
@@ -77,6 +91,7 @@ At run time:
 - A [Nerd Font](https://www.nerdfonts.com/) for the default bar icons, for example FiraCode Nerd Font or Symbols Nerd Font. Without one, choose the built-in bar icons in the settings.
 - Optional: a notification service such as dunst or mako, for the volume notifications.
 - Optional: a sound theme such as `sound-theme-freedesktop`, for the volume change sound.
+- For the Bluetooth module: BlueZ with its service running (Fedora package `bluez`) and, to keep Bluetooth off after a restart, write access to `/dev/rfkill`.
 - Optional, for the Bluetooth script: `pactl` (Fedora package `pulseaudio-utils`) and `flock` (`util-linux`).
 
 ## Install the RPM
@@ -84,7 +99,7 @@ At run time:
 The [releases page](https://github.com/nir0k/waybar-menus/releases) has a package built for Fedora 44 on x86_64. It is not signed and does not update by itself.
 
 ```sh
-sudo dnf install https://github.com/nir0k/waybar-menus/releases/download/v0.8.0/waybar-menus-0.8.0-1.fc44.x86_64.rpm
+sudo dnf install https://github.com/nir0k/waybar-menus/releases/download/v0.9.0/waybar-menus-0.9.0-1.fc44.x86_64.rpm
 ```
 
 The package installs into `/usr`, while the examples and commands below assume a source build in `~/.local`. With the package, replace `~/.local/bin/waybar-menus` with `waybar-menus` and take the examples and the Bluetooth script from `/usr/share/waybar-menus/`. Bar icons are written to `~/.local/share/waybar-menus/bar-icons/`. Remove it with `sudo dnf remove waybar-menus`.
@@ -132,7 +147,7 @@ The installer does not change your configuration. Back up your files, then merge
 
 ### Waybar
 
-Add the modules from [`examples/waybar.jsonc`](examples/waybar.jsonc) to `~/.config/waybar/config`, put `"group/audio"`, `"group/system"`, `"custom/system-temperature"`, `"custom/time-local"` and `"custom/time-second"` into `modules-left`, `modules-center` or `modules-right`, and append [`examples/waybar.css`](examples/waybar.css) to `~/.config/waybar/style.css`. Then restart Waybar.
+Add the modules from [`examples/waybar.jsonc`](examples/waybar.jsonc) to `~/.config/waybar/config`, put `"group/audio"`, `"group/system"`, `"custom/system-temperature"`, `"custom/bluetooth"`, `"custom/time-local"` and `"custom/time-second"` into `modules-left`, `modules-center` or `modules-right`, and append [`examples/waybar.css`](examples/waybar.css) to `~/.config/waybar/style.css`. Then restart Waybar.
 
 ### Sway
 
@@ -187,7 +202,10 @@ waybar-menus system status cpu|gpu|memory|disk|temperature
 waybar-menus system export-bar-icons     write its built-in bar icons as SVG files
 waybar-menus time calendar               open the calendar popup, or close the open one
 waybar-menus time status local|second    print Waybar JSON and follow the clock
-waybar-menus settings [general|audio|system|temperature|time]
+waybar-menus bluetooth popup             open the Bluetooth popup, or close the open one
+waybar-menus bluetooth status            print Waybar JSON and follow changes
+waybar-menus bluetooth export-bar-icons  write its built-in bar icons as SVG files
+waybar-menus settings [general|audio|system|temperature|time|bluetooth]
                                          open the settings popup on a section,
                                          or switch the open one to it
 ```
@@ -196,7 +214,7 @@ The name `audio-control` is a link to the same program and takes the commands wi
 
 ## Configuration
 
-Preferences are edited in one settings popup and stored in `~/.config/waybar-menus/settings.ini`. It lists its sections at the left: "General", shared by all modules, "Sound", "System" (processor, GPU, memory and disks), "Temperatures" and "Time". "Temperatures" is absent without a processor or GPU sensor. The gear in a popup closes the popup and opens the settings on the section of that popup; `waybar-menus settings` with another section switches the open card to it. Changes apply at once. It is a popup card like the others, not a window: it stands at the "Popup position", moves there as soon as that setting changes, scrolls where the output is too low or narrow, and closes with its close button, Escape or a click outside. Sway window rules do not apply to it. Ctrl+Tab and Ctrl+Shift+Tab switch sections. The sound settings window with devices, ports and profiles is a separate, normal window.
+Preferences are edited in one settings popup and stored in `~/.config/waybar-menus/settings.ini`. It lists its sections at the left: "General", shared by all modules, "Sound", "System" (processor, GPU, memory and disks), "Temperatures", "Time" and "Bluetooth". "Temperatures" is absent without a processor or GPU sensor. The gear in a popup closes the popup and opens the settings on the section of that popup; `waybar-menus settings` with another section switches the open card to it. Changes apply at once. It is a popup card like the others, not a window: it stands at the "Popup position", moves there as soon as that setting changes, scrolls where the output is too low or narrow, and closes with its close button, Escape or a click outside. Sway window rules do not apply to it. Ctrl+Tab and Ctrl+Shift+Tab switch sections. The sound settings window with devices, ports and profiles is a separate, normal window.
 
 <img src="docs/screenshots/settings.png" width="644" alt="The settings popup on the General section">
 
@@ -230,6 +248,8 @@ The language is the one of the system, English or Russian, chosen in "General". 
 | 12-hour time | `time/hour12` | `false`, `true` |
 | First day of the week | `time/week-start` | `system`, `monday`, `sunday` |
 | Week numbers | `time/week-numbers` | `false`, `true` |
+| Bluetooth in the bar | `bluetooth/bar` | `true`, `false` |
+| Battery of the connected device in the bar | `bluetooth/bar-battery` | `true`, `false` |
 | Holiday calendars | `time/holiday-regions` | empty, KHolidays codes such as `hu_hu, ru_ru` |
 | Mark observances too | `time/observances` | `false`, `true` |
 
@@ -237,7 +257,7 @@ The popup position also applies to the program's own hint, but not to notificati
 
 ### Custom icons
 
-To replace an icon without rebuilding, put an SVG with the same name into `~/.config/waybar-menus/icons/`: `VolumeMuted`, `VolumeLow`, `VolumeMedium`, `VolumeHigh`, `Microphone`, `MicrophoneMuted`, `Cpu`, `GpuCard`, `Memory`, `HardDrive`, `Temperature`, `Time`, `Check`, `Settings`, `ChevronDown`, `ChevronLeft`, `ChevronRight`, `Close` or `Reset`. `currentColor` in the file is replaced with the colour in use. The popup picks the files up the next time it opens, and the built-in bar icons are regenerated when Waybar restarts. Notification icons are cached until you log out.
+To replace an icon without rebuilding, put an SVG with the same name into `~/.config/waybar-menus/icons/`: `VolumeMuted`, `VolumeLow`, `VolumeMedium`, `VolumeHigh`, `Microphone`, `MicrophoneMuted`, `Cpu`, `GpuCard`, `Memory`, `HardDrive`, `Temperature`, `Time`, `Check`, `Settings`, `ChevronDown`, `ChevronLeft`, `ChevronRight`, `Close`, `Reset`, `Bluetooth`, `BluetoothOff`, `BluetoothConnected`, `Headphones`, `Smartphone`, `Laptop`, `Desktop`, `Keyboard`, `Gamepad`, `Speaker`, `Mouse`, `Battery`, `Add`, `Delete` or `Back`. `currentColor` in the file is replaced with the colour in use. The popup picks the files up the next time it opens, and the built-in bar icons are regenerated when Waybar restarts. Notification icons are cached until you log out.
 
 ## Troubleshooting
 
@@ -247,6 +267,8 @@ To replace an icon without rebuilding, put an SVG with the same name into `~/.co
 - **Media keys change the volume twice or not at all.** Remove other bindings of the same keys from the Sway configuration.
 - **No notification.** Check that the setting is on, the popup is closed and `notify-send test` shows something.
 - **The Waybar tooltip covers the notification.** The tooltip is drawn on top while the pointer is over the module; move the notifications lower with the service's offset setting.
+- **The Bluetooth module is dimmed.** Check `systemctl status bluetooth` and that `bluetoothctl list` shows an adapter. The tooltip names which of the two is missing.
+- **Pairing from a phone does nothing.** Open the popup and its "Add device" view first; another Bluetooth agent may take the request when that view is closed.
 - **The Bluetooth script does nothing.** Check that it is running (`pgrep -af bluetooth_audio_autoswitch`) and that `pactl list short cards` shows a `bluez_card` entry when the headset is connected.
 
 ## Uninstall
@@ -263,9 +285,12 @@ rm -rf ~/.local/share/audio-control ~/.config/audio-control
 
 - WirePlumber switches a Bluetooth headset back from a headset (HSP/HFP) profile to A2DP shortly after it is chosen if no application is recording. This happens with any mixer; the behaviour is controlled by the WirePlumber setting `bluetooth.autoswitch-to-headset-profile`.
 - The sound settings window has no channel balance and no choice of device per application.
-- The Bluetooth behaviour is covered by a test with a simulated sound server only. It has not been verified with real Bluetooth hardware, including switching between the music and headset profiles.
+- The Bluetooth module is covered by tests with a simulated BlueZ service and radio switch only. It has not been verified with real pairing, real devices or a restart.
+- If the popup is killed while the "Add device" view is open, this computer may stay visible until BlueZ ends it, by default after 180 seconds. The same timeout can end the visibility while the view stays open; the view then says so.
+- The Bluetooth module works with one adapter, the first powered one.
+- The behaviour of the Bluetooth script is covered by a test with a simulated sound server only. It has not been verified with real Bluetooth hardware, including switching between the music and headset profiles.
 - The Waybar tooltip is drawn over the top of the popup while the pointer stays on the module.
-- Enter does not press the buttons of the popup; use Space or the mouse.
+- Enter does not press the buttons of the sound popup; use Space or the mouse.
 - Long device names are cut off, and the open device list can be wider than the popup.
 - The bar notices a settings file that is replaced, as the popup does when saving, but not one that is edited in place; restart Waybar after editing it by hand.
 - The built-in bar icons have fixed colours.

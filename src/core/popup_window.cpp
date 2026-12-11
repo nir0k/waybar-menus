@@ -125,8 +125,9 @@ void PopupWindow::place()
     m_card->setFixedWidth(std::min(ui::rem(m_content.width), room));
     m_page->layout()->activate();
     m_card->layout()->activate();
-    const int height = std::min(m_card->sizeHint().height(),
-                                this->height() - m_reserved.top() - m_reserved.bottom() - 2 * gap);
+    // With wrapped text the height follows the width; the size hint assumes a width of its own.
+    const int wanted = m_card->hasHeightForWidth() ? m_card->heightForWidth(m_card->width()) : m_card->sizeHint().height();
+    const int height = std::min(wanted, this->height() - m_reserved.top() - m_reserved.bottom() - 2 * gap);
     m_card->resize(m_card->width(), height);
 
     const auto position = settings::load().position;
@@ -140,21 +141,22 @@ void PopupWindow::place()
     m_card->move(x, y);
 }
 
-/// Closes on a press outside the card.
+/// Closes on a press outside the card, unless the page holds the popup open.
 void PopupWindow::mousePressEvent(QMouseEvent *event)
 {
-    if (!m_card->geometry().contains(event->position().toPoint()))
+    if (!m_card->geometry().contains(event->position().toPoint()) && !(m_page && m_page->holdsOutsideClick()))
         close();
 }
 
-/// Closes on Escape.
+/// Lets the page close what it has open, then closes on Escape.
 void PopupWindow::keyPressEvent(QKeyEvent *event)
 {
     if (event->key() != Qt::Key_Escape) {
         QWidget::keyPressEvent(event);
         return;
     }
-    close();
+    if (!m_page || !m_page->handleEscape())
+        close();
 }
 
 /// Keeps the card at its place when the surface is configured.

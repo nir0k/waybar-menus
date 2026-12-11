@@ -1,7 +1,7 @@
 Name:           waybar-menus
-Version:        0.8.0
+Version:        0.9.0
 Release:        1%{?dist}
-Summary:        Menus for Waybar on Sway: clock, system monitor and sound control
+Summary:        Menus for Waybar on Sway: clock, system monitor, Bluetooth and sound control
 License:        MIT
 URL:            https://github.com/nir0k/waybar-menus
 Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
@@ -24,9 +24,11 @@ BuildRequires:  cmake(KF6PulseAudioQt)
 BuildRequires:  cmake(KF6Holidays)
 BuildRequires:  pkgconfig(libcanberra)
 BuildRequires:  pkgconfig(libpulse)
+BuildRequires:  dbus-daemon
 
 Recommends:     waybar
 Recommends:     sway
+Recommends:     bluez
 Recommends:     pulseaudio-utils
 Recommends:     sound-theme-freedesktop
 
@@ -34,11 +36,12 @@ Recommends:     sound-theme-freedesktop
 Menus for Waybar. The time module has two clocks and a popup with time zones,
 a calendar and holidays. The system module shows processor, memory, GPU and
 disks in the bar and in a popup with their history, and temperatures in a module
-and popup of their own. The audio module has two bar modules for the speaker and
-the microphone, media key commands, a popup with levels, device selection and
-per-application volume, and a sound settings window with ports and card
-profiles. The settings of all modules are in one popup. The commands of
-audio-control, which it replaces, keep working.
+and popup of their own. The Bluetooth module has a bar icon and a popup to
+switch Bluetooth, connect and remove devices and pair new ones. The audio module
+has two bar modules for the speaker and the microphone, media key commands, a
+popup with levels, device selection and per-application volume, and a sound
+settings window with ports and card profiles. The settings of all modules are in
+one popup. The commands of audio-control, which it replaces, keep working.
 
 %prep
 %autosetup -n %{name}-%{version}
@@ -62,6 +65,9 @@ audio-control, which it replaces, keep working.
 %{_datadir}/audio-control/
 
 %changelog
+* Fri Dec 11 2026 nir0k <57006970+nir0k@users.noreply.github.com> - 0.9.0-1
+- Add the Bluetooth module: a bar icon and a popup to switch Bluetooth, connect, pair and remove devices
+
 * Thu Dec 10 2026 nir0k <57006970+nir0k@users.noreply.github.com> - 0.8.0-1
 - Add the time module: two clocks and a popup with time zones, a calendar and holidays
 

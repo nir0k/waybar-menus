@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(waybar-menus VERSION 0.8.0 LANGUAGES CXX)
+project(waybar-menus VERSION 0.9.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -83,11 +83,26 @@ add_library(time-core STATIC src/modules/time/calendar.cpp src/modules/time/holi
 target_include_directories(time-core PUBLIC src)
 target_link_libraries(time-core PUBLIC Qt6::Core PRIVATE KF6::Holidays)
 
-qt_add_executable(waybar-menus src/main.cpp ${CORE_SOURCES} ${AUDIO_SOURCES} ${SYSTEM_SOURCES} ${TIME_SOURCES})
+# The client of BlueZ, the pairing and the popup page, which the tests run against a fake service.
+set(BLUETOOTH_SOURCES
+    src/modules/bluetooth/agent.cpp
+    src/modules/bluetooth/bar.cpp
+    src/modules/bluetooth/client.cpp
+    src/modules/bluetooth/page.cpp
+    src/modules/bluetooth/pairing.cpp
+    src/modules/bluetooth/power.cpp
+    src/modules/bluetooth/preferences.cpp
+    src/modules/bluetooth/rfkill.cpp
+    src/modules/bluetooth/state.cpp
+    src/modules/bluetooth/widgets.cpp
+)
+qt_add_executable(waybar-menus src/main.cpp ${CORE_SOURCES} ${AUDIO_SOURCES} ${SYSTEM_SOURCES} ${TIME_SOURCES}
+    ${BLUETOOTH_SOURCES} src/modules/bluetooth/module.cpp src/modules/bluetooth/settings_section.cpp)
 target_compile_options(waybar-menus PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(waybar-menus PRIVATE audio-volume system-stats time-core Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Network LayerShellQt::Interface KF6::PulseAudioQt PkgConfig::CANBERRA PkgConfig::PULSE)
 
-set(AUDIO_ICONS VolumeMuted VolumeLow VolumeMedium VolumeHigh Microphone MicrophoneMuted Settings ChevronDown ChevronLeft ChevronRight Close Reset Cpu Memory HardDrive GpuCard Temperature Time Check)
+set(AUDIO_ICONS VolumeMuted VolumeLow VolumeMedium VolumeHigh Microphone MicrophoneMuted Settings ChevronDown ChevronLeft ChevronRight Close Reset Cpu Memory HardDrive GpuCard Temperature Time Check
+    Bluetooth BluetoothOff BluetoothConnected Headphones Smartphone Laptop Desktop Keyboard Gamepad Speaker Mouse Battery Add Delete Back)
 set(AUDIO_ICON_FILES "")
 foreach(name IN LISTS AUDIO_ICONS)
     list(APPEND AUDIO_ICON_FILES icons/${name}.svg)
@@ -121,6 +136,30 @@ add_test(NAME bluetooth_autoswitch COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test
 add_test(NAME bar_status COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_bar_status.sh $<TARGET_FILE:waybar-menus>)
 
 add_test(NAME legacy_command COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_legacy_command.sh $<TARGET_FILE:waybar-menus>)
+
+qt_add_executable(test_bluetooth tests/bluetooth/test_bluetooth.cpp ${BLUETOOTH_SOURCES} src/core/application.cpp
+    src/core/icons.cpp src/core/popup_page.h src/core/settings.cpp src/core/theme.cpp src/core/waybar.cpp src/core/widgets.cpp)
+target_include_directories(test_bluetooth PRIVATE src)
+target_link_libraries(test_bluetooth PRIVATE Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Network Qt6::Test)
+add_test(NAME bluetooth COMMAND test_bluetooth)
+
+# The Bluetooth tests below use a fake org.bluez on a private bus and a redirected rfkill; the
+# real system bus and radio are not touched.
+find_program(DBUS_RUN_SESSION dbus-run-session REQUIRED)
+set(PRIVATE_BUS ${DBUS_RUN_SESSION} --config-file=${CMAKE_CURRENT_SOURCE_DIR}/tests/bluetooth/dbus.conf --)
+qt_add_executable(fake_bluez tests/bluetooth/fake_bluez_main.cpp tests/bluetooth/fake_bluez.cpp)
+target_include_directories(fake_bluez PRIVATE src)
+target_link_libraries(fake_bluez PRIVATE Qt6::Core Qt6::DBus)
+qt_add_executable(test_bluetooth_bus tests/bluetooth/test_bluetooth_bus.cpp tests/bluetooth/fake_bluez.cpp
+    ${BLUETOOTH_SOURCES} src/core/application.cpp src/core/icons.cpp src/core/popup_page.h src/core/settings.cpp
+    src/core/theme.cpp src/core/waybar.cpp src/core/widgets.cpp)
+target_include_directories(test_bluetooth_bus PRIVATE src)
+target_link_libraries(test_bluetooth_bus PRIVATE Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Network Qt6::Test)
+qt_add_resources(test_bluetooth_bus test_icons PREFIX / FILES ${AUDIO_ICON_FILES})
+add_test(NAME bluetooth_bus COMMAND ${PRIVATE_BUS} $<TARGET_FILE:test_bluetooth_bus>)
+add_test(NAME bluetooth_bar COMMAND ${PRIVATE_BUS} bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_bluetooth_bar.sh
+    $<TARGET_FILE:waybar-menus> $<TARGET_FILE:fake_bluez>)
+set_tests_properties(bluetooth_bus bluetooth_bar PROPERTIES TIMEOUT 120)
 
 # Names kept for configurations written for audio-control: the command and the script.
 set(COMPAT_DIR ${CMAKE_CURRENT_BINARY_DIR}/compat)

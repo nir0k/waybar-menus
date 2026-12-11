@@ -67,6 +67,15 @@
     "on-click": "~/.local/bin/waybar-menus system temperatures"
   },
 
+  // Bluetooth; add "custom/bluetooth" to a modules list.
+  "custom/bluetooth": {
+    "exec": "~/.local/bin/waybar-menus bluetooth status",
+    "return-type": "json",
+    "restart-interval": 5,
+    "exec-on-event": false,
+    "on-click": "~/.local/bin/waybar-menus bluetooth popup"
+  },
+
   // The clocks; add "custom/time-local" and "custom/time-second" to a modules list.
   "custom/time-local": {
     "exec": "~/.local/bin/waybar-menus time status local",

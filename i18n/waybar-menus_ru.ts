@@ -513,6 +513,21 @@
         <source>The charge is shown while exactly one device is connected.</source>
         <translation>Заряд показывается, пока подключено ровно одно устройство.</translation>
     </message>
+    <message>
+        <location filename="../src/modules/bluetooth/settings_section.cpp" line="36"/>
+        <source>Sound</source>
+        <translation>Звук</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/bluetooth/settings_section.cpp" line="37"/>
+        <source>Switch sound to a connected headset</source>
+        <translation>Переключать звук на подключённую гарнитуру</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/bluetooth/settings_section.cpp" line="39"/>
+        <source>A headset becomes the default output and input once, when it connects. A device you choose afterwards is kept.</source>
+        <translation>Гарнитура один раз, при подключении, становится устройством вывода и ввода по умолчанию. Выбранное после этого устройство сохраняется.</translation>
+    </message>
 </context>
 <context>
     <name>clk::Page</name>

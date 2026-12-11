@@ -1,6 +1,6 @@
 # waybar-menus
 
-Menus for [Waybar](https://github.com/Alexays/Waybar) on [Sway](https://swaywm.org/), each a module of one program, `waybar-menus`. There are four modules. `time` is the local clock and a second one for another time zone, with a popup of time zones, a month calendar and holidays. `system` shows processor load, memory, GPU load and disk space in the bar and opens a popup with their history, the heaviest processes and every partition; it also has a temperature module with a popup of its own. `bluetooth` is a bar icon with a popup to switch Bluetooth, connect devices and pair new ones. `audio` is two bar modules for the speaker and the microphone, media key commands and a small popup with levels, device selection and per-application volume. It is written in C++20 with Qt 6 Widgets, layer-shell-qt, pulseaudio-qt and KHolidays, talks to BlueZ over D-Bus, and its interface is available in English and Russian.
+Menus for [Waybar](https://github.com/Alexays/Waybar) on [Sway](https://swaywm.org/), each a module of one program, `waybar-menus`. There are four modules. `time` is the local clock and a second one for another time zone, with a popup of time zones, a month calendar and holidays. `system` shows processor load, memory, GPU load and disk space in the bar and opens a popup with their history, the heaviest processes and every partition; it also has a temperature module with a popup of its own. `bluetooth` is a bar icon with a popup to switch Bluetooth, connect devices and pair new ones; it also makes a newly connected headset the default output and input. `audio` is two bar modules for the speaker and the microphone, media key commands and a small popup with levels, device selection and per-application volume. It is written in C++20 with Qt 6 Widgets, layer-shell-qt, pulseaudio-qt and KHolidays, talks to BlueZ over D-Bus, and its interface is available in English and Russian.
 
 The project was called `waybar-audio-control` until version 0.3.0; see [Upgrading from audio-control](#upgrading-from-audio-control).
 
@@ -43,6 +43,8 @@ The bar with values past their thresholds (lowered for the picture): yellow is a
 - "Add device" shows nearby devices that announce a name. Search, visibility and pairing of this computer are on only while this view is open and are restored when it is left or the popup closes. A phone can also start the pairing from its side while the view is open.
 - Pairing asks for a PIN or passkey, shows the code to type, or asks to compare codes. The paired device is trusted, so it may reconnect by itself, and is connected. While a pairing is in progress a click outside the popup does not close it; Escape and the close button cancel the pairing.
 - The popup answers pairing requests only while it is open. Closed, the module handles none; another Bluetooth agent in the session, such as the one of Blueman, keeps working as before.
+- A newly connected Bluetooth headset becomes the default output and input once, and the streams that are already playing move to it. A choice you make afterwards is kept, and switching between the music and headset profiles is not a new connection. A device that appears more than 15 seconds after the headset is left alone. The "Switch sound to a connected headset" setting turns this off and applies at once; switching it on does not move the sound to a headset that is already connected. With the setting off the sound system may still return to the last chosen device on its own, which can be the headset.
+- The switching is done by the `waybar-menus bluetooth status` process of the bar module, so it works while the module is in the Waybar configuration, also when the settings hide it from the bar. With several bars only one process switches, and another takes over if it ends.
 - It needs no tray applet. The audio profile of a headset is chosen in the sound settings window.
 
 | Devices | Adding a device |
@@ -61,7 +63,6 @@ The bar with values past their thresholds (lowered for the picture): yellow is a
 - In a list that can be scrolled (the sound settings window, a long application list in the popup) the wheel scrolls the list and does not change the slider under the pointer.
 - The controls stop at 100 %. Reaching 0 % mutes; raising the volume or unmuting restores sound.
 - A volume or mute change made from the bar or the media keys sends a desktop notification with a progress bar that replaces the previous one. Without a notification service the program shows its own hint instead. Nothing is shown while the popup is open, and the notification can be switched off.
-- Optionally, a Bluetooth headset becomes the default output and input once, when it connects. A choice you make afterwards is kept (see [Known limitations](#known-limitations)).
 - Four colour palettes, shared by the popups and windows of all modules: Warm, GitHub, GitHub Dimmed and Monokai.
 
 | Sound popup | Volume notification |
@@ -80,10 +81,10 @@ The sound settings window:
 
 Tested on Fedora 44 with Sway 1.11, Waybar 0.15 and PipeWire with `pipewire-pulse` and WirePlumber. Other distributions, compositors and sound servers have not been tested.
 
-To build you need a C++20 compiler, CMake 3.28 or newer, Ninja, Qt 6.8 or newer (Base, Svg, Tools), layer-shell-qt 6, pulseaudio-qt 1.6 or newer, KHolidays 6, libpulse and libcanberra. The tests also need `dbus-run-session`. On Fedora:
+To build you need a C++20 compiler, CMake 3.28 or newer, Ninja, Python 3 (for the tests), Qt 6.8 or newer (Base, Svg, Tools), layer-shell-qt 6, pulseaudio-qt 1.6 or newer, KHolidays 6, libpulse and libcanberra. The tests also need `dbus-run-session`. On Fedora:
 
 ```sh
-sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtsvg-devel qt6-qttools-devel qt6-linguist layer-shell-qt-devel pulseaudio-qt-qt6-devel kf6-kholidays-devel pulseaudio-libs-devel libcanberra-devel dbus-daemon
+sudo dnf install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtsvg-devel qt6-qttools-devel qt6-linguist layer-shell-qt-devel pulseaudio-qt-qt6-devel kf6-kholidays-devel pulseaudio-libs-devel libcanberra-devel dbus-daemon python3
 ```
 
 At run time:
@@ -92,17 +93,16 @@ At run time:
 - Optional: a notification service such as dunst or mako, for the volume notifications.
 - Optional: a sound theme such as `sound-theme-freedesktop`, for the volume change sound.
 - For the Bluetooth module: BlueZ with its service running (Fedora package `bluez`) and, to keep Bluetooth off after a restart, write access to `/dev/rfkill`.
-- Optional, for the Bluetooth script: `pactl` (Fedora package `pulseaudio-utils`) and `flock` (`util-linux`).
 
 ## Install the RPM
 
 The [releases page](https://github.com/nir0k/waybar-menus/releases) has a package built for Fedora 44 on x86_64. It is not signed and does not update by itself.
 
 ```sh
-sudo dnf install https://github.com/nir0k/waybar-menus/releases/download/v0.9.0/waybar-menus-0.9.0-1.fc44.x86_64.rpm
+sudo dnf install https://github.com/nir0k/waybar-menus/releases/download/v0.10.0/waybar-menus-0.10.0-1.fc44.x86_64.rpm
 ```
 
-The package installs into `/usr`, while the examples and commands below assume a source build in `~/.local`. With the package, replace `~/.local/bin/waybar-menus` with `waybar-menus` and take the examples and the Bluetooth script from `/usr/share/waybar-menus/`. Bar icons are written to `~/.local/share/waybar-menus/bar-icons/`. Remove it with `sudo dnf remove waybar-menus`.
+The package installs into `/usr`, while the examples and commands below assume a source build in `~/.local`. With the package, replace `~/.local/bin/waybar-menus` with `waybar-menus` and take the examples from `/usr/share/waybar-menus/`. Bar icons are written to `~/.local/share/waybar-menus/bar-icons/`. Remove it with `sudo dnf remove waybar-menus`.
 
 To build the package yourself, see [`packaging/waybar-menus.spec`](packaging/waybar-menus.spec).
 
@@ -111,11 +111,21 @@ To build the package yourself, see [`packaging/waybar-menus.spec`](packaging/way
 The `waybar-menus` package replaces `waybar-audio-control`; install it with `sudo dnf install` as above and restart Waybar. Existing configurations keep working:
 
 - The `audio-control` command and its arguments stay as a link to `waybar-menus`.
-- `/usr/share/audio-control/bluetooth_audio_autoswitch.sh` stays as a link to the script.
+- `/usr/share/audio-control/bluetooth_audio_autoswitch.sh` stays as a link to the former Bluetooth script, which now does nothing (see [Upgrading from the Bluetooth script](#upgrading-from-the-bluetooth-script)).
 - On the first run the settings and custom icons in `~/.config/audio-control/` are copied to `~/.config/waybar-menus/`. The old files are not changed or deleted, and later edits to them have no effect.
 - While `~/.local/share/audio-control/bar-icons/` exists, the built-in bar icons are written there too, so an older `style.css` keeps showing them.
 
 To move to the new names, use the commands and paths of the current [`examples`](examples). A window rule for the sound settings window has to match the new application id `waybar-menus-mixer`.
+
+## Upgrading from the Bluetooth script
+
+Until version 0.9.0 a script, `bluetooth_audio_autoswitch.sh`, switched the sound to a connected headset. The Bluetooth module does this now. The file is still installed and does nothing, so an old `exec_always` line causes no error and cannot override the setting.
+
+1. Remove the `exec_always` line with `bluetooth_audio_autoswitch.sh` from the Sway configuration.
+2. Stop the copy that is still running, with `pkill -f bluetooth_audio_autoswitch.sh`, or log out. Until then the module leaves the switching to it, and the setting has no effect.
+3. Restart Waybar and keep the `custom/bluetooth` module in its configuration.
+
+A copy of the script kept elsewhere, for example in `~/.config/sway/scripts/`, is not changed by the installation: remove it and its line too.
 
 ## Build, test and install
 
@@ -134,7 +144,7 @@ The preset installs into `~/.local`:
 | --- | --- |
 | `~/.local/bin/waybar-menus` | The program |
 | `~/.local/bin/audio-control` | Link to the program for older configurations |
-| `~/.local/share/waybar-menus/bluetooth_audio_autoswitch.sh` | The optional Bluetooth script |
+| `~/.local/share/waybar-menus/bluetooth_audio_autoswitch.sh` | The former Bluetooth script, which does nothing |
 | `~/.local/share/audio-control/bluetooth_audio_autoswitch.sh` | Link to the script for older configurations |
 | `~/.local/share/waybar-menus/examples/` | Waybar and Sway configuration examples |
 | `~/.local/share/licenses/waybar-menus/` | License and third-party notices |
@@ -151,7 +161,7 @@ Add the modules from [`examples/waybar.jsonc`](examples/waybar.jsonc) to `~/.con
 
 ### Sway
 
-Add the lines from [`examples/sway.conf`](examples/sway.conf) to `~/.config/sway/config` and run `swaymsg reload`. The Fedora default configuration and many others already bind the `XF86Audio*` keys; remove those bindings first. Leave out the last line if you do not want the Bluetooth behaviour.
+Add the lines from [`examples/sway.conf`](examples/sway.conf) to `~/.config/sway/config` and run `swaymsg reload`. The Fedora default configuration and many others already bind the `XF86Audio*` keys; remove those bindings first.
 
 ### Notifications (dunst example)
 
@@ -250,6 +260,7 @@ The language is the one of the system, English or Russian, chosen in "General". 
 | Week numbers | `time/week-numbers` | `false`, `true` |
 | Bluetooth in the bar | `bluetooth/bar` | `true`, `false` |
 | Battery of the connected device in the bar | `bluetooth/bar-battery` | `true`, `false` |
+| Switch sound to a connected headset | `bluetooth/audio-switch` | `true`, `false` |
 | Holiday calendars | `time/holiday-regions` | empty, KHolidays codes such as `hu_hu, ru_ru` |
 | Mark observances too | `time/observances` | `false`, `true` |
 
@@ -269,11 +280,11 @@ To replace an icon without rebuilding, put an SVG with the same name into `~/.co
 - **The Waybar tooltip covers the notification.** The tooltip is drawn on top while the pointer is over the module; move the notifications lower with the service's offset setting.
 - **The Bluetooth module is dimmed.** Check `systemctl status bluetooth` and that `bluetoothctl list` shows an adapter. The tooltip names which of the two is missing.
 - **Pairing from a phone does nothing.** Open the popup and its "Add device" view first; another Bluetooth agent may take the request when that view is closed.
-- **The Bluetooth script does nothing.** Check that it is running (`pgrep -af bluetooth_audio_autoswitch`) and that `pactl list short cards` shows a `bluez_card` entry when the headset is connected.
+- **The sound does not switch to a headset.** Check that the setting is on, that `pgrep -af 'waybar-menus bluetooth status'` shows a process and that no copy of the former script is running (`pgrep -af bluetooth_audio_autoswitch`). A headset that is switched on has to appear as a `bluez_card` entry in `pactl list short cards` (Fedora package `pulseaudio-utils`).
 
 ## Uninstall
 
-Remove the lines you added to the Waybar and Sway configuration, stop the Bluetooth script with `pkill -f bluetooth_audio_autoswitch.sh`, then run this in the source directory, which still has the list of installed files:
+Remove the lines you added to the Waybar and Sway configuration, restart Waybar, then run this in the source directory, which still has the list of installed files:
 
 ```sh
 xargs -d '\n' rm -f < build/install_manifest.txt
@@ -288,7 +299,7 @@ rm -rf ~/.local/share/audio-control ~/.config/audio-control
 - The Bluetooth module is covered by tests with a simulated BlueZ service and radio switch only. It has not been verified with real pairing, real devices or a restart.
 - If the popup is killed while the "Add device" view is open, this computer may stay visible until BlueZ ends it, by default after 180 seconds. The same timeout can end the visibility while the view stays open; the view then says so.
 - The Bluetooth module works with one adapter, the first powered one.
-- The behaviour of the Bluetooth script is covered by a test with a simulated sound server only. It has not been verified with real Bluetooth hardware, including switching between the music and headset profiles.
+- The switching to a connected headset is covered by tests with a simulated sound server only. It has not been verified with real Bluetooth hardware, including switching between the music and headset profiles.
 - The Waybar tooltip is drawn over the top of the popup while the pointer stays on the module.
 - Enter does not press the buttons of the sound popup; use Space or the mouse.
 - Long device names are cut off, and the open device list can be wider than the popup.

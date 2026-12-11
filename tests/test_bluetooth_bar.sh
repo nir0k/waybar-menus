@@ -16,6 +16,8 @@ cleanup() {
 trap cleanup EXIT
 export HOME="$work/home" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data" XDG_RUNTIME_DIR="$work/run"
 export LANG=C.UTF-8 LC_ALL=C.UTF-8 LANGUAGE=
+# The status process switches sound devices; it must not reach the sound server of the session.
+unset PULSE_SERVER PULSE_RUNTIME_PATH PIPEWIRE_REMOTE PIPEWIRE_RUNTIME_DIR
 export DBUS_SYSTEM_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:?run under dbus-run-session}"
 export WAYBAR_MENUS_RFKILL_DEVICE="$work/rfkill/device" WAYBAR_MENUS_RFKILL_SYSFS="$work/rfkill/sysfs"
 mkdir -p "$HOME" "$XDG_RUNTIME_DIR" "$XDG_CONFIG_HOME/waybar-menus" "$work/rfkill/sysfs"

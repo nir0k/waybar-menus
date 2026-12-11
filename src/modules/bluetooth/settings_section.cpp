@@ -23,7 +23,7 @@ void toggle(ui::SettingsForm &view, QVBoxLayout *section, const QString &name, b
     });
 }
 
-/// Fills the form with what the bar shows.
+/// Fills the form with what the bar shows and what a connected headset does.
 void build(ui::SettingsForm &view)
 {
     QVBoxLayout *section = view.addSection(QCoreApplication::translate("bt::Settings", "Show in the bar"));
@@ -32,6 +32,13 @@ void build(ui::SettingsForm &view)
            &Preferences::barBattery);
     view.addNote(section, QCoreApplication::translate("bt::Settings",
                                                       "The charge is shown while exactly one device is connected."));
+
+    section = view.addSection(QCoreApplication::translate("bt::Settings", "Sound"));
+    toggle(view, section, QCoreApplication::translate("bt::Settings", "Switch sound to a connected headset"),
+           &Preferences::audioSwitch);
+    view.addNote(section, QCoreApplication::translate("bt::Settings",
+                                                      "A headset becomes the default output and input once, when it "
+                                                      "connects. A device you choose afterwards is kept."));
 }
 
 }  // namespace

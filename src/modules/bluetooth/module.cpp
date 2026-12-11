@@ -2,6 +2,7 @@
 
 #include "core/application.h"
 #include "core/popup_window.h"
+#include "modules/bluetooth/autoswitch_service.h"
 #include "modules/bluetooth/bar.h"
 #include "modules/bluetooth/page.h"
 
@@ -90,8 +91,11 @@ int run(int argc, char **argv, const QByteArray &command, const QByteArray &argu
 
     if (command == "export-bar-icons")
         return exportBarIcons() ? 0 : 1;
-    if (command == "status")
+    if (command == "status") {
+        // Lives with the bar module, also while the settings hide it from the bar.
+        const AutoSwitchService autoSwitch;
         return followStatus();
+    }
     return 2;
 }
 

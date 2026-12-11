@@ -42,6 +42,8 @@ export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share" XDG_CA
 export DBUS_SYSTEM_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS"
 export WAYBAR_MENUS_RFKILL_DEVICE="$work/rfkill/device" WAYBAR_MENUS_RFKILL_SYSFS="$work/rfkill/sysfs"
 export LANG=C.UTF-8 LC_ALL=C.UTF-8 LANGUAGE=
+# The status module switches sound devices; it must not reach the sound server of the session.
+unset PULSE_SERVER PULSE_RUNTIME_PATH PIPEWIRE_REMOTE PIPEWIRE_RUNTIME_DIR
 mkdir -p "$XDG_CONFIG_HOME/waybar-menus" "$XDG_CONFIG_HOME/waybar" "$XDG_DATA_HOME" "$XDG_RUNTIME_DIR" "$work/rfkill/sysfs" "$work/bin"
 chmod 700 "$XDG_RUNTIME_DIR"
 if [[ -d $fonts ]]; then

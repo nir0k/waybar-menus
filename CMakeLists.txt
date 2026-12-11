@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(waybar-menus VERSION 0.9.0 LANGUAGES CXX)
+project(waybar-menus VERSION 0.10.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -97,7 +97,8 @@ set(BLUETOOTH_SOURCES
     src/modules/bluetooth/widgets.cpp
 )
 qt_add_executable(waybar-menus src/main.cpp ${CORE_SOURCES} ${AUDIO_SOURCES} ${SYSTEM_SOURCES} ${TIME_SOURCES}
-    ${BLUETOOTH_SOURCES} src/modules/bluetooth/module.cpp src/modules/bluetooth/settings_section.cpp)
+    ${BLUETOOTH_SOURCES} src/modules/bluetooth/module.cpp src/modules/bluetooth/settings_section.cpp
+    src/modules/bluetooth/autoswitch.cpp src/modules/bluetooth/autoswitch_service.cpp)
 target_compile_options(waybar-menus PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(waybar-menus PRIVATE audio-volume system-stats time-core Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Network LayerShellQt::Interface KF6::PulseAudioQt PkgConfig::CANBERRA PkgConfig::PULSE)
 
@@ -131,7 +132,10 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_palettes.py AND EXISTS ${DE
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
     add_test(NAME palettes_current COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_palettes.py ${DESIGN_SYSTEM_DIR} --check)
 endif()
-add_test(NAME bluetooth_autoswitch COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_bluetooth_autoswitch.sh)
+qt_add_executable(test_autoswitch tests/bluetooth/test_autoswitch.cpp src/modules/bluetooth/autoswitch.cpp)
+target_include_directories(test_autoswitch PRIVATE src)
+target_link_libraries(test_autoswitch PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME bluetooth_autoswitch COMMAND test_autoswitch)
 
 add_test(NAME bar_status COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_bar_status.sh $<TARGET_FILE:waybar-menus>)
 
@@ -159,7 +163,11 @@ qt_add_resources(test_bluetooth_bus test_icons PREFIX / FILES ${AUDIO_ICON_FILES
 add_test(NAME bluetooth_bus COMMAND ${PRIVATE_BUS} $<TARGET_FILE:test_bluetooth_bus>)
 add_test(NAME bluetooth_bar COMMAND ${PRIVATE_BUS} bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_bluetooth_bar.sh
     $<TARGET_FILE:waybar-menus> $<TARGET_FILE:fake_bluez>)
-set_tests_properties(bluetooth_bus bluetooth_bar PROPERTIES TIMEOUT 120)
+# The status process against a fake sound server, found through its own runtime directory.
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME bluetooth_autoswitch_process COMMAND ${PRIVATE_BUS} ${Python3_EXECUTABLE} -I
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/bluetooth/test_autoswitch_process.py $<TARGET_FILE:waybar-menus>)
+set_tests_properties(bluetooth_bus bluetooth_bar bluetooth_autoswitch_process PROPERTIES TIMEOUT 120)
 
 # Names kept for configurations written for audio-control: the command and the script.
 set(COMPAT_DIR ${CMAKE_CURRENT_BINARY_DIR}/compat)

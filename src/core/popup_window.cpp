@@ -92,7 +92,6 @@ PopupWindow::PopupWindow(QApplication &app, Content content) : m_app(app), m_con
 
     m_card = new QFrame(this);
     m_card->setObjectName(QStringLiteral("card"));
-    m_card->setFixedWidth(ui::rem(m_content.width));
     auto *layout = new QVBoxLayout(m_card);
     layout->setContentsMargins(ui::rem(), ui::rem(0.8), ui::rem(), ui::rem());
     m_card->installEventFilter(this);
@@ -111,6 +110,7 @@ void PopupWindow::build()
         close();
     });
     connect(m_page, &Page::closeRequested, this, &QWidget::close);
+    connect(m_page, &Page::placementChanged, this, &PopupWindow::place);
     place();
 }
 
@@ -119,12 +119,16 @@ void PopupWindow::place()
 {
     if (!m_page)
         return;
+    constexpr int gap = 4;
+    // A narrow output gets a narrower card.
+    const int room = this->width() - m_reserved.left() - m_reserved.right() - 2 * gap;
+    m_card->setFixedWidth(std::min(ui::rem(m_content.width), room));
     m_page->layout()->activate();
     m_card->layout()->activate();
-    const int height = std::min(m_card->sizeHint().height(), this->height() - m_reserved.top() - m_reserved.bottom());
+    const int height = std::min(m_card->sizeHint().height(),
+                                this->height() - m_reserved.top() - m_reserved.bottom() - 2 * gap);
     m_card->resize(m_card->width(), height);
 
-    constexpr int gap = 4;
     const auto position = settings::load().position;
     const bool bottom = position == settings::Position::BottomLeft || position == settings::Position::BottomRight;
     int x = width() - m_reserved.right() - m_card->width() - gap;

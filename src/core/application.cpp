@@ -1,10 +1,14 @@
 #include "core/application.h"
 
+#include "core/settings.h"
+
 #include <QCoreApplication>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QLocale>
+#include <QPointer>
 #include <QStandardPaths>
+#include <QTranslator>
 
 namespace core {
 
@@ -14,11 +18,27 @@ void setUpApplication(QCoreApplication &app)
     app.setApplicationName(QStringLiteral("waybar-menus"));
 }
 
-/// Installs the translation, if there is one.
-Translation::Translation()
+/// A chosen language keeps the formats of the session's territory.
+void applyLanguage()
 {
-    if (m_translator.load(QLocale::system(), QStringLiteral("waybar-menus"), QStringLiteral("_"), QStringLiteral(":/i18n")))
-        QCoreApplication::installTranslator(&m_translator);
+    static QPointer<QTranslator> translator;
+    static settings::Language applied;
+    const settings::Language language = settings::load().language;
+    if (translator && applied == language)
+        return;
+    applied = language;
+
+    QLocale locale = QLocale::system();
+    if (language != settings::Language::System)
+        locale = QLocale(language == settings::Language::Russian ? QLocale::Russian : QLocale::English, locale.territory());
+    // Month and day names and number formats are read through the default locale.
+    QLocale::setDefault(locale);
+
+    // Deleting a translator also removes it.
+    delete translator;
+    translator = new QTranslator(QCoreApplication::instance());
+    if (translator->load(locale, QStringLiteral("waybar-menus"), QStringLiteral("_"), QStringLiteral(":/i18n")))
+        QCoreApplication::installTranslator(translator);
 }
 
 /// A stale socket of a crashed instance is replaced.

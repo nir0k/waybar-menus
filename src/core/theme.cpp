@@ -131,6 +131,11 @@ QToolButton[mute]:hover { background: %raised; border-color: %primary; }
 QToolButton[mute]:focus { border-color: %onSurface; }
 QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; border: none; }
 QScrollArea > QWidget > QWidget > QWidget { background: transparent; }
+QListWidget#sections { background: %surface; color: %muted; border: 1px solid %outlineVariant; border-radius: 12px; outline: none; padding: 8px 3px; font-weight: 600; }
+QListWidget#sections::item { border: 1px solid transparent; border-radius: 8px; padding: 0 4px; margin: 1px 0; }
+QListWidget#sections::item:hover { background: %raised; color: %onSurface; }
+QListWidget#sections::item:selected { background: %container; color: %onSurface; }
+QListWidget#sections::item:selected:focus { border-color: %primary; }
 QTabBar { background: transparent; outline: 0; }
 QTabBar::tab { background: transparent; color: %muted; font-weight: 600; border: none; border-bottom: 2px solid transparent; padding: 8px 12px; }
 QTabBar::tab:hover { background: %raised; color: %onSurface; }
@@ -158,6 +163,10 @@ QCheckBox::indicator:focus { border-color: %onSurface; }
 QCheckBox::indicator:checked:disabled { border-color: %outline; background: %outline; }
 QScrollBar:vertical { background: transparent; width: 8px; margin: 0; }
 QScrollBar::handle:vertical { background: %outline; border-radius: 4px; min-height: 24px; }
+QScrollBar:horizontal { background: transparent; height: 8px; margin: 0; }
+QScrollBar::handle:horizontal { background: %outline; border-radius: 4px; min-width: 24px; }
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0; }
+QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal { background: transparent; }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
 QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
 )");

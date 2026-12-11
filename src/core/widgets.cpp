@@ -9,6 +9,7 @@
 #include <QTabBar>
 #include <QPainter>
 #include <QStyle>
+#include <QStyleOptionButton>
 #include <QStyleOptionComboBox>
 #include <QStyledItemDelegate>
 #include <QStylePainter>
@@ -110,6 +111,28 @@ void Dropdown::keyPressEvent(QKeyEvent *event)
     QComboBox::keyPressEvent(event);
 }
 
+/// Creates the check box.
+CheckBox::CheckBox(const Roles &roles, const QString &text, QWidget *parent) : QCheckBox(text, parent), m_roles(roles)
+{
+    setAccessibleName(text);
+}
+
+/// Draws the mark over the indicator, which a disabled box fills with the outline colour.
+void CheckBox::paintEvent(QPaintEvent *event)
+{
+    QCheckBox::paintEvent(event);
+    if (!isChecked())
+        return;
+    QStyleOptionButton option;
+    initStyleOption(&option);
+    const QRect indicator = style()->subElementRect(QStyle::SE_CheckBoxIndicator, &option, this);
+    const int side = std::min(indicator.width(), indicator.height()) - 4;
+    QRect mark(0, 0, side, side);
+    mark.moveCenter(indicator.center());
+    QPainter painter(this);
+    painter.drawImage(mark, glyphImage(QStringLiteral("Check"), isEnabled() ? m_roles.onPrimary : m_roles.background, side * 4));
+}
+
 /// Creates an empty label.
 ElidedLabel::ElidedLabel(QWidget *parent) : QLabel(parent)
 {
@@ -153,7 +176,7 @@ QWidget *centred(QWidget *column, int width, QWidget *parent)
 }
 
 /// Adds the usual shortcuts.
-void addTabShortcuts(QTabBar *tabs, QWidget *window)
+void addSectionShortcuts(QWidget *window, const std::function<void(int)> &step)
 {
     const std::pair<QKeySequence, int> keys[] = {
         {QKeySequence(Qt::CTRL | Qt::Key_Tab), 1},
@@ -163,10 +186,16 @@ void addTabShortcuts(QTabBar *tabs, QWidget *window)
         {QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Tab), -1},
         {QKeySequence(Qt::CTRL | Qt::Key_PageUp), -1}};
     for (const auto &[sequence, by] : keys) {
-        QObject::connect(new QShortcut(sequence, window), &QShortcut::activated, tabs, [tabs, by] {
-            tabs->setCurrentIndex((tabs->currentIndex() + by + tabs->count()) % tabs->count());
-        });
+        QObject::connect(new QShortcut(sequence, window), &QShortcut::activated, window, [step, by] { step(by); });
     }
+}
+
+/// Switches the tabs with the shortcuts of the sections.
+void addTabShortcuts(QTabBar *tabs, QWidget *window)
+{
+    addSectionShortcuts(window, [tabs](int by) {
+        tabs->setCurrentIndex((tabs->currentIndex() + by + tabs->count()) % tabs->count());
+    });
 }
 
 }  // namespace ui

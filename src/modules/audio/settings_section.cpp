@@ -41,10 +41,10 @@ void build(ui::SettingsForm &view)
 
 }  // namespace
 
-/// Returns the "Sound" tab.
+/// Returns the "Sound" section.
 ui::SettingsTab settingsTab()
 {
-    return {"audio", [] { return QCoreApplication::translate("audio::Settings", "Sound"); }, build};
+    return {"audio", [] { return QCoreApplication::translate("audio::Settings", "Sound"); }, build, QStringLiteral("VolumeHigh")};
 }
 
 }  // namespace audio

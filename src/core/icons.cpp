@@ -77,14 +77,14 @@ QString barIconDirectory()
 }
 
 /// Writes every glyph into every directory.
-bool writeBarIcons(const QStringList &names, const QColor &ink, const QStringList &directories)
+bool writeBarIcons(const QStringList &names, const QColor &ink, const QStringList &directories, const QString &suffix)
 {
     bool ok = true;
     for (const QString &directory : directories) {
         ok = QDir().mkpath(directory) && ok;
         for (const QString &name : names) {
             const QByteArray data = glyphSvg(name, ink, 16);
-            QSaveFile file(directory + QStringLiteral("/%1.svg").arg(name));
+            QSaveFile file(directory + QStringLiteral("/%1%2.svg").arg(name, suffix));
             ok = !data.isEmpty() && file.open(QIODevice::WriteOnly) && file.write(data) == data.size() && file.commit() && ok;
         }
     }

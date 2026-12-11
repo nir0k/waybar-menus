@@ -20,7 +20,7 @@ struct Content {
     QString title;
     /// Creates the main page.
     std::function<Page *(const ui::Roles &, QWidget *)> page;
-    /// Tab of the settings window the gear opens.
+    /// Section of the settings the gear opens; empty for the settings themselves.
     QString settingsTab;
     /// Width of the card in rem.
     int width = 24;
@@ -48,7 +48,7 @@ protected:
 private:
     /// Applies the theme and creates the page.
     void build();
-    /// Sizes the card to its content and puts it at the configured place.
+    /// Sizes the card to its content, within the output, and puts it at the configured place.
     void place();
 
     QApplication &m_app;

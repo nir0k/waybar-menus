@@ -21,7 +21,9 @@ QIcon glyphIcon(const QString &name, const QColor &color, int size);
 /// Returns the directory that holds the bar's glyphs.
 QString barIconDirectory();
 /// Renders glyphs in the ink colour to SVG files that waybar's style sheet refers to, into every
-/// directory. Returns false if any file cannot be written.
-bool writeBarIcons(const QStringList &names, const QColor &ink, const QStringList &directories);
+/// directory; `suffix` is added to the file names, for a second colour of the same glyphs.
+/// Returns false if any file cannot be written.
+bool writeBarIcons(const QStringList &names, const QColor &ink, const QStringList &directories,
+                   const QString &suffix = {});
 
 }  // namespace ui

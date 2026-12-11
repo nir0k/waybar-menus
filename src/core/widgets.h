@@ -2,8 +2,11 @@
 
 #include "core/theme.h"
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QLabel>
+
+#include <functional>
 
 class QTabBar;
 
@@ -51,6 +54,22 @@ private:
     Roles m_roles;
 };
 
+/// A check box that draws a check mark on its filled indicator: the style sheet can only fill it.
+class CheckBox : public QCheckBox {
+    Q_OBJECT
+
+public:
+    /// Creates a check box whose accessible name is its text.
+    CheckBox(const Roles &roles, const QString &text, QWidget *parent = nullptr);
+
+protected:
+    /// Draws the styled control and, when checked, the mark.
+    void paintEvent(QPaintEvent *event) override;
+
+private:
+    Roles m_roles;
+};
+
 /// A single-line label that cuts long text with an ellipsis and keeps it in the tooltip.
 class ElidedLabel : public QLabel {
     Q_OBJECT
@@ -74,7 +93,9 @@ private:
 
 /// Puts a widget in the middle of a row and keeps it from growing beyond `width`.
 QWidget *centred(QWidget *column, int width, QWidget *parent);
-/// Lets Ctrl+Tab, Ctrl+Page Down and their reverses switch the tabs from anywhere in `window`.
+/// Calls `step` with 1 or -1 for Ctrl+Tab, Ctrl+Page Down and their reverses anywhere in `window`.
+void addSectionShortcuts(QWidget *window, const std::function<void(int)> &step);
+/// Lets the same keys switch the tabs from anywhere in `window`.
 void addTabShortcuts(QTabBar *tabs, QWidget *window);
 
 }  // namespace ui

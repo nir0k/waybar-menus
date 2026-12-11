@@ -24,7 +24,7 @@ int runPopup(int argc, char **argv)
 {
     QApplication app(argc, argv);
     core::setUpApplication(app);
-    core::Translation translation;
+    core::applyLanguage();
 
     const QString address = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + "/waybar-menus-audio-popup";
     QLocalSocket running;
@@ -63,7 +63,7 @@ int runMixer(int argc, char **argv)
     core::setUpApplication(app);
     // The Wayland application id, which window rules match.
     QGuiApplication::setDesktopFileName(QStringLiteral("waybar-menus-mixer"));
-    core::Translation translation;
+    core::applyLanguage();
 
     const QString address = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + "/waybar-menus-audio-mixer";
     QLocalSocket running;
@@ -106,7 +106,7 @@ int run(int argc, char **argv, const QByteArray &command, const QByteArray &argu
 
     QCoreApplication app(argc, argv);
     core::setUpApplication(app);
-    core::Translation translation;
+    core::applyLanguage();
 
     if (command == "export-bar-icons")
         return bar::exportBarIcons() ? 0 : 1;

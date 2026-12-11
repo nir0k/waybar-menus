@@ -37,24 +37,24 @@ QJsonObject module(const char32_t *glyph, const QString &icon, int percent, Seve
             {"class", classes}};
 }
 
-/// Marks a temperature by its severity; the bar item carries two of them.
+/// Colours a temperature by its own severity; the bar item carries two of them, and the glyph
+/// and the background stay as they are.
 QString degrees(int value, Severity severity)
 {
     const QString text = QStringLiteral("%1°C").arg(value);
-    // The critical colours of the example system block, and an amber that differs from its cream text.
+    // The warning and critical colours and weight of the example style sheet.
     if (severity == Severity::Critical)
-        return QStringLiteral("<span background=\"#9d0006\" foreground=\"#ffffff\">%1</span>").arg(text);
+        return QStringLiteral("<span foreground=\"#ff8a70\" weight=\"bold\">%1</span>").arg(text);
     if (severity == Severity::Warning)
-        return QStringLiteral("<span foreground=\"#ffb454\">%1</span>").arg(text);
+        return QStringLiteral("<span foreground=\"#ffd000\" weight=\"bold\">%1</span>").arg(text);
     return text;
 }
 
 /// Builds the temperature item: the processor and the graphics card, whichever has a sensor.
 QJsonObject temperature(const Preferences &preferences)
 {
-    const QString gpu = findGpu();
     // An empty text hides the module.
-    if (!preferences.barTemperature || (findCpuSensor().isEmpty() && (gpu.isEmpty() || findGpuSensors(gpu).edge.isEmpty())))
+    if (!preferences.barTemperature || !hasTemperatureSensors())
         return {{"text", QString()}};
     const State state = refresh();
     const Sample sample = state.history.isEmpty() ? Sample{} : state.history.constLast();
@@ -147,12 +147,16 @@ QJsonObject status(const QByteArray &resource)
 
 }  // namespace
 
-/// Writes the glyphs in the light colour of the system block.
+/// Writes the glyphs in the light colour of the system block, and the load and space ones in the
+/// warning and critical colours too. The temperature glyph is never coloured.
 bool exportBarIcons()
 {
-    return ui::writeBarIcons({QStringLiteral("Cpu"), QStringLiteral("Memory"), QStringLiteral("HardDrive"), QStringLiteral("GpuCard"),
-                              QStringLiteral("Temperature")},
-                             QColor(0xeb, 0xdb, 0xb2), {ui::barIconDirectory()});
+    const QStringList graded{QStringLiteral("Cpu"), QStringLiteral("Memory"), QStringLiteral("HardDrive"), QStringLiteral("GpuCard")};
+    const QStringList directory{ui::barIconDirectory()};
+    const bool normal = ui::writeBarIcons(graded + QStringList{QStringLiteral("Temperature")}, QColor(0xeb, 0xdb, 0xb2), directory);
+    const bool warning = ui::writeBarIcons(graded, QColor(0xff, 0xd0, 0x00), directory, QStringLiteral("-warning"));
+    const bool critical = ui::writeBarIcons(graded, QColor(0xff, 0x8a, 0x70), directory, QStringLiteral("-critical"));
+    return normal && warning && critical;
 }
 
 /// Prints a line now and in every following interval, aligned so that all modules wake together.

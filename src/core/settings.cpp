@@ -12,6 +12,7 @@ namespace {
 const QStringList kPositions{"top-right", "top-left", "top-center", "bottom-right", "bottom-left"};
 const QStringList kBarIcons{"current", "design-system"};
 const QStringList kThemes{"system", "light", "dark"};
+const QStringList kLanguages{"system", "en", "ru"};
 
 }  // namespace
 
@@ -34,7 +35,8 @@ Appearance load()
     return {readEnum<Position>(file, "appearance/popup-position", kPositions),
             readEnum<BarIcons>(file, "appearance/bar-icons", kBarIcons),
             readEnum<ThemeMode>(file, "appearance/theme", kThemes),
-            file.value("appearance/palette", QStringLiteral("warm")).toString()};
+            file.value("appearance/palette", QStringLiteral("warm")).toString(),
+            readEnum<Language>(file, "appearance/language", kLanguages)};
 }
 
 /// Writes the appearance to the settings file.
@@ -45,6 +47,7 @@ void save(const Appearance &appearance)
     file.setValue("appearance/bar-icons", kBarIcons[static_cast<int>(appearance.barIcons)]);
     file.setValue("appearance/theme", kThemes[static_cast<int>(appearance.theme)]);
     file.setValue("appearance/palette", appearance.palette);
+    file.setValue("appearance/language", kLanguages[static_cast<int>(appearance.language)]);
 }
 
 }  // namespace settings

@@ -34,7 +34,7 @@ int usage(bool legacy)
             out << lead << "waybar-menus system " << command << '\n';
         for (const char *command : {"calendar", "status local|second"})
             out << lead << "waybar-menus time " << command << '\n';
-        out << lead << "waybar-menus settings [general|audio|system|time]\n";
+        out << lead << "waybar-menus settings [general|audio|system|temperature|time]\n";
     }
     return 2;
 }
@@ -55,12 +55,13 @@ int main(int argc, char **argv)
     const QByteArray command = argc > first ? argv[first] : "";
     const QByteArray argument = argc > first + 1 ? argv[first + 1] : "";
 
-    // One window holds the settings of every module; a new module adds its tab here.
+    // One window holds the settings of every module; a new module adds its section here.
     if (module == "settings") {
         audio::migrateLegacySettings();
         const QList<ui::SettingsTab> tabs{
-            {"general", [] { return QCoreApplication::translate("ui::General", "General"); }, ui::addGeneralSettings},
-            audio::settingsTab(), sys::settingsTab(), clk::settingsTab()};
+            {"general", [] { return QCoreApplication::translate("ui::General", "General"); }, ui::addGeneralSettings,
+             QStringLiteral("Settings")},
+            audio::settingsTab(), sys::settingsTab(), sys::temperatureSettingsTab(), clk::settingsTab()};
         const QByteArray tab = argc > 2 ? argv[2] : "";
         const int status = ui::runSettings(argc, argv, tab, tabs);
         return status == 2 ? usage(legacy) : status;

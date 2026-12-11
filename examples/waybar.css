@@ -44,15 +44,15 @@
   padding-left: 3px;
   padding-right: 3px;
 }
-/* A critical value gets its own background, because red text is unreadable on this one. */
+/* A threshold colours the icon and the value and makes the value bold; the background stays. */
 #custom-system-cpu.warning,
 #custom-system-gpu.warning,
 #custom-system-memory.warning,
-#custom-system-disk.warning { color: #ffe08a; }
+#custom-system-disk.warning { color: #ffd000; font-weight: bold; }
 #custom-system-cpu.critical,
 #custom-system-gpu.critical,
 #custom-system-memory.critical,
-#custom-system-disk.critical { background-color: #9d0006; color: #ffffff; }
+#custom-system-disk.critical { color: #ff8a70; font-weight: bold; }
 
 /* Only for the "Built-in" bar icons setting. */
 #custom-system-cpu.design,
@@ -68,8 +68,17 @@
 #custom-system-gpu.GpuCard { background-image: url("../../.local/share/waybar-menus/bar-icons/GpuCard.svg"); }
 #custom-system-memory.Memory { background-image: url("../../.local/share/waybar-menus/bar-icons/Memory.svg"); }
 #custom-system-disk.HardDrive { background-image: url("../../.local/share/waybar-menus/bar-icons/HardDrive.svg"); }
+#custom-system-cpu.warning.Cpu { background-image: url("../../.local/share/waybar-menus/bar-icons/Cpu-warning.svg"); }
+#custom-system-gpu.warning.GpuCard { background-image: url("../../.local/share/waybar-menus/bar-icons/GpuCard-warning.svg"); }
+#custom-system-memory.warning.Memory { background-image: url("../../.local/share/waybar-menus/bar-icons/Memory-warning.svg"); }
+#custom-system-disk.warning.HardDrive { background-image: url("../../.local/share/waybar-menus/bar-icons/HardDrive-warning.svg"); }
+#custom-system-cpu.critical.Cpu { background-image: url("../../.local/share/waybar-menus/bar-icons/Cpu-critical.svg"); }
+#custom-system-gpu.critical.GpuCard { background-image: url("../../.local/share/waybar-menus/bar-icons/GpuCard-critical.svg"); }
+#custom-system-memory.critical.Memory { background-image: url("../../.local/share/waybar-menus/bar-icons/Memory-critical.svg"); }
+#custom-system-disk.critical.HardDrive { background-image: url("../../.local/share/waybar-menus/bar-icons/HardDrive-critical.svg"); }
 
-/* The temperatures. The program marks a warning or critical value inside the text. */
+/* The temperatures. The program colours each warning or critical value inside the text; the
+   icon and the background stay. */
 #custom-system-temperature {
   background-color: #3c5a78;
   color: #ebdbb2;

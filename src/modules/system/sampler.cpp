@@ -175,6 +175,15 @@ GpuSensors findGpuSensors(const QString &device)
     return sensors;
 }
 
+/// Looks for the processor sensor first, which needs no card.
+bool hasTemperatureSensors()
+{
+    if (!findCpuSensor().isEmpty())
+        return true;
+    const QString gpu = findGpu();
+    return !gpu.isEmpty() && !findGpuSensors(gpu).edge.isEmpty();
+}
+
 /// NVMe drives report on their own; SATA drives need the drivetemp driver.
 QList<DriveSensor> findDrives(const QString &hwmon)
 {

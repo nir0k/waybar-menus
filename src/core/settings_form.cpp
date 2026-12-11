@@ -11,7 +11,8 @@ namespace ui {
 SettingsForm::SettingsForm(const Roles &roles, QWidget *parent) : QWidget(parent), m_roles(roles)
 {
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(rem(), rem(0.7), rem(), rem());
+    // Only the gaps to the section list and the scroll bar; the popup card has its own margins.
+    layout->setContentsMargins(rem(0.6), 0, rem(0.4), 0);
     layout->setSpacing(rem(0.6));
     layout->setAlignment(Qt::AlignTop);
 }
@@ -62,6 +63,15 @@ void addGeneralSettings(SettingsForm &form)
     if (!both) {
         form.addNote(general, chosen.dark ? QCoreApplication::translate("ui::General", "This palette has only a dark variant.") : QCoreApplication::translate("ui::General", "This palette has only a light variant."));
     }
+
+    // Each language is named in itself, so it can be found from any other.
+    form.addChoice(general, QCoreApplication::translate("ui::General", "Language"),
+                   {QCoreApplication::translate("ui::General", "System"), QStringLiteral("English"), QStringLiteral("Русский")},
+                   static_cast<int>(stored.language), [](int i) {
+                       settings::Appearance a = settings::load();
+                       a.language = static_cast<settings::Language>(i);
+                       settings::save(a);
+                   });
 }
 
 /// Appends a titled section and returns the layout its rows go into.

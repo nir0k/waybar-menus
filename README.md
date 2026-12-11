@@ -6,7 +6,7 @@ The project was called `waybar-audio-control` until version 0.3.0; see [Upgradin
 
 ![Bar modules](docs/screenshots/bar.png)
 
-| Sound popup | Settings window |
+| Sound popup | Settings |
 | --- | --- |
 | ![Popup](docs/screenshots/popup.png) | ![Settings](docs/screenshots/settings.png) |
 
@@ -23,10 +23,10 @@ The project was called `waybar-audio-control` until version 0.3.0; see [Upgradin
 
 ## System module
 
-- The bar shows processor load, memory in use, GPU load and the free (or used) share of one filesystem, updated every 2 seconds. Each item can be hidden in the settings; one always stays, so the popup can be opened. A value turns yellow at the warning threshold and gets a red background at the critical one; the colours come from the style sheet.
+- The bar shows processor load, memory in use, GPU load and the free (or used) share of one filesystem, updated every 2 seconds. Each item can be hidden in the settings; one always stays, so the popup can be opened. The icon and the value turn yellow at the warning threshold and coral red at the critical one, the value in bold, and the background stays; the colours come from the style sheet.
 - A click on any of them opens one popup: processor load with a 5-minute graph and a bar per thread, GPU load with a graph and video memory, memory (used, cache, available, swap) with its graph, free space of every partition, and the five heaviest programs by processor time and by memory (processes of one name are summed, so memory they share is counted more than once). It closes like the audio popup. It cannot end a process.
 - The GPU is shown only if its driver reports `gpu_busy_percent` in sysfs, as `amdgpu` does. With several such cards the one with the most video memory is taken. Other drivers, including the proprietary NVIDIA one, are not supported: the module and the card are absent. No per-process GPU use.
-- Temperatures are a separate module, `custom/system-temperature`: processor and graphics card as `39°C|43°C`, yellow from the warning threshold and on a red background from the critical one. A click on it opens a popup of its own with their 5-minute graphs, on which the warning and critical thresholds are drawn, the junction and video memory temperatures and the fan speed of the card, and the temperature of NVMe drives (SATA drives need the `drivetemp` driver). The processor is read from `k10temp`, `zenpower` or `coretemp`, preferring `Tdie` over `Tctl`; the card from `amdgpu`. A missing sensor is left out. Motherboard sensors and case fans are not read.
+- Temperatures are a separate module, `custom/system-temperature`: processor and graphics card as `39°C|43°C`, each value bold and yellow from its warning threshold, bold and coral red from its critical one; the icon and the background do not change. A click on it opens a popup of its own with their 5-minute graphs, on which the warning and critical thresholds are drawn, the junction and video memory temperatures and the fan speed of the card, and the temperature of NVMe drives (SATA drives need the `drivetemp` driver). The processor is read from `k10temp`, `zenpower` or `coretemp`, preferring `Tdie` over `Tctl`; the card from `amdgpu`. A missing sensor is left out. Motherboard sensors and case fans are not read.
 - Processor shares of processes are of the whole machine, so 100 % means every thread is busy. Processes are scanned only while the popup is open.
 - The history lives in the runtime directory of the session, so it starts empty after a login. It is collected by the bar modules, without a separate daemon; a pause shows as a gap.
 - A filesystem on a block device is listed once, at its shortest mount point. `/boot` and `/boot/efi` are hidden unless enabled; `tmpfs` and zram are not listed.
@@ -171,8 +171,8 @@ waybar-menus system status cpu|gpu|memory|disk|temperature
 waybar-menus system export-bar-icons     write its built-in bar icons as SVG files
 waybar-menus time calendar               open the calendar popup, or close the open one
 waybar-menus time status local|second    print Waybar JSON and follow the clock
-waybar-menus settings [general|audio|system|time]
-                                         open the settings window on a tab,
+waybar-menus settings [general|audio|system|temperature|time]
+                                         open the settings popup on a section,
                                          or switch the open one to it
 ```
 
@@ -180,7 +180,9 @@ The name `audio-control` is a link to the same program and takes the commands wi
 
 ## Configuration
 
-Preferences are edited in one settings window and stored in `~/.config/waybar-menus/settings.ini`. The window has a "General" tab shared by all modules and one tab per module: "Sound", "CPU, memory, disk" and "Time". The gear in a popup closes the popup and opens the window on the tab of that module. Changes apply at once. It is a normal window with the application id `waybar-menus-settings`, so Sway window rules decide how it is placed; Ctrl+Tab switches tabs. The sound settings window with devices, ports and profiles is a separate window.
+Preferences are edited in one settings popup and stored in `~/.config/waybar-menus/settings.ini`. It lists its sections at the left: "General", shared by all modules, "Sound", "System" (processor, GPU, memory and disks), "Temperatures" and "Time". "Temperatures" is absent without a processor or GPU sensor. The gear in a popup closes the popup and opens the settings on the section of that popup; `waybar-menus settings` with another section switches the open card to it. Changes apply at once. It is a popup card like the others, not a window: it stands at the "Popup position", moves there as soon as that setting changes, scrolls where the output is too low or narrow, and closes with its close button, Escape or a click outside. Sway window rules do not apply to it. Ctrl+Tab and Ctrl+Shift+Tab switch sections. The sound settings window with devices, ports and profiles is a separate, normal window.
+
+The language is the one of the system, English or Russian, chosen in "General". It applies at once to the open settings and the bar modules, and to another popup or the sound settings window the next time it opens. Month and day names and number formats follow it; the date in the bar stays English, and the "As the system" first day of the week follows the system locale.
 
 | Setting | Group and key | Values (default first) |
 | --- | --- | --- |
@@ -188,6 +190,7 @@ Preferences are edited in one settings window and stored in `~/.config/waybar-me
 | Bar icons: Nerd Font or Built-in | `appearance/bar-icons` | `current` (Nerd Font), `design-system` (built-in) |
 | Palette | `appearance/palette` | `warm`, `github`, `github-dimmed`, `monokai` |
 | Mode | `appearance/theme` | `system`, `light`, `dark` |
+| Language | `appearance/language` | `system`, `en`, `ru` |
 | Speaker in the bar | `audio/speaker` | `icon-percent`, `icon` |
 | Volume notification | `audio/notification` | `true`, `false` |
 | Slider volume sound | `audio/feedback` | `true`, `false` |
@@ -216,13 +219,13 @@ The popup position also applies to the program's own hint, but not to notificati
 
 ### Custom icons
 
-To replace an icon without rebuilding, put an SVG with the same name into `~/.config/waybar-menus/icons/`: `VolumeMuted`, `VolumeLow`, `VolumeMedium`, `VolumeHigh`, `Microphone`, `MicrophoneMuted`, `Cpu`, `GpuCard`, `Memory`, `HardDrive`, `Temperature`, `Settings`, `ChevronDown`, `ChevronLeft`, `ChevronRight`, `Close` or `Reset`. `currentColor` in the file is replaced with the colour in use. The popup picks the files up the next time it opens, and the built-in bar icons are regenerated when Waybar restarts. Notification icons are cached until you log out.
+To replace an icon without rebuilding, put an SVG with the same name into `~/.config/waybar-menus/icons/`: `VolumeMuted`, `VolumeLow`, `VolumeMedium`, `VolumeHigh`, `Microphone`, `MicrophoneMuted`, `Cpu`, `GpuCard`, `Memory`, `HardDrive`, `Temperature`, `Time`, `Check`, `Settings`, `ChevronDown`, `ChevronLeft`, `ChevronRight`, `Close` or `Reset`. `currentColor` in the file is replaced with the colour in use. The popup picks the files up the next time it opens, and the built-in bar icons are regenerated when Waybar restarts. Notification icons are cached until you log out.
 
 ## Troubleshooting
 
 - **The modules do not appear.** Run `~/.local/bin/waybar-menus audio status output` in a terminal: it should print a JSON line. Check that `group/audio` is listed in one of the module lists and run `waybar` from a terminal to see configuration errors.
 - **Squares instead of icons.** Install a Nerd Font and check `font-family` in the style sheet, or choose the built-in bar icons.
-- **The built-in bar icons are missing or invisible.** The paths in `waybar.css` assume the style sheet is in `~/.config/waybar/`. The icons are dark and need a light background.
+- **The built-in bar icons are missing or invisible.** The paths in `waybar.css` assume the style sheet is in `~/.config/waybar/`. The sound icons are dark and need a light background; the system ones are light and need a dark one. A style sheet copied from an earlier version has no rules for the warning and critical icons: add them from `waybar.css`.
 - **Media keys change the volume twice or not at all.** Remove other bindings of the same keys from the Sway configuration.
 - **No notification.** Check that the setting is on, the popup is closed and `notify-send test` shows something.
 - **The Waybar tooltip covers the notification.** The tooltip is drawn on top while the pointer is over the module; move the notifications lower with the service's offset setting.
@@ -247,8 +250,12 @@ rm -rf ~/.local/share/audio-control ~/.config/audio-control
 - Enter does not press the buttons of the popup; use Space or the mouse.
 - Long device names are cut off, and the open device list can be wider than the popup.
 - The bar notices a settings file that is replaced, as the popup does when saving, but not one that is edited in place; restart Waybar after editing it by hand.
-- The built-in bar icons have a fixed dark colour.
+- The built-in bar icons have fixed colours.
 - The interface size is fixed.
+
+## Design system deviations
+
+- The settings are a popup card on a layer-shell overlay, not the dialog with a section list that the design system's settings pattern asks of a desktop application (SET-12 and the dialog form of its "Settings window"). The section list at the start is kept. This is a decision of the user for this project only, so that the settings open like the menus of the bar; the design system itself is unchanged.
 
 ## License
 

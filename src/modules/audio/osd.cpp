@@ -81,7 +81,7 @@ int run(int argc, char **argv, audio::Direction direction)
 {
     QApplication app(argc, argv);
     core::setUpApplication(app);
-    core::Translation translation;
+    core::applyLanguage();
 
     // Only one hint exists; a process that loses the race hands its request to the winner.
     QLockFile lock(runtimePath("waybar-menus-audio-osd.lock"));

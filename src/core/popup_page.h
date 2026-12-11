@@ -16,6 +16,8 @@ signals:
     void settingsRequested();
     /// The popup should close.
     void closeRequested();
+    /// A setting that decides the place of the card may have changed.
+    void placementChanged();
 };
 
 }  // namespace popup

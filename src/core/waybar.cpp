@@ -1,5 +1,6 @@
 #include "core/waybar.h"
 
+#include "core/application.h"
 #include "core/settings.h"
 
 #include <QCoreApplication>
@@ -29,6 +30,8 @@ void StatusOutput::update()
 {
     if (!m_started)
         return;
+    // A changed language applies to the running module.
+    core::applyLanguage();
     const QByteArray line = QJsonDocument(m_build()).toJson(QJsonDocument::Compact);
     if (line == m_last)
         return;

@@ -16,7 +16,7 @@ int runPopup(int argc, char **argv)
 {
     QApplication app(argc, argv);
     core::setUpApplication(app);
-    core::Translation translation;
+    core::applyLanguage();
 
     // Any connection asks the running popup to close.
     QLocalServer server;
@@ -46,7 +46,7 @@ int run(int argc, char **argv, const QByteArray &command, const QByteArray &argu
 
     QCoreApplication app(argc, argv);
     core::setUpApplication(app);
-    core::Translation translation;
+    core::applyLanguage();
     return followClock(argument);
 }
 

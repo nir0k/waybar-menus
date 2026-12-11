@@ -18,7 +18,7 @@ int runPopup(int argc, char **argv, bool temperatures)
 {
     QApplication app(argc, argv);
     core::setUpApplication(app);
-    core::Translation translation;
+    core::applyLanguage();
 
     // Any connection asks the running popup to close.
     QLocalServer server;
@@ -37,7 +37,7 @@ int runPopup(int argc, char **argv, bool temperatures)
                    [](const ui::Roles &roles, QWidget *parent) -> popup::Page * {
                        return new TemperaturePage(roles, parent);
                    },
-                   QStringLiteral("system"), 30};
+                   hasTemperatureSensors() ? QStringLiteral("temperature") : QStringLiteral("system"), 30};
     }
     popup::PopupWindow window(app, content);
     QObject::connect(&server, &QLocalServer::newConnection, &window, &QWidget::close);
@@ -56,7 +56,7 @@ int run(int argc, char **argv, const QByteArray &command, const QByteArray &argu
 
     QCoreApplication app(argc, argv);
     core::setUpApplication(app);
-    core::Translation translation;
+    core::applyLanguage();
 
     if (command == "export-bar-icons")
         return exportBarIcons() ? 0 : 1;

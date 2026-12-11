@@ -1,10 +1,10 @@
 #include "modules/time/settings_section.h"
 
 #include "core/icons.h"
+#include "core/widgets.h"
 #include "modules/time/holidays.h"
 #include "modules/time/preferences.h"
 
-#include <QCheckBox>
 #include <QCompleter>
 #include <QAbstractItemView>
 #include <QCoreApplication>
@@ -84,8 +84,7 @@ void removableRow(ui::SettingsForm &view, QVBoxLayout *section, const QString &t
 /// Adds a check box bound to a preference.
 void check(ui::SettingsForm &view, QVBoxLayout *section, const QString &name, bool Preferences::*member)
 {
-    auto *box = new QCheckBox(name, section->parentWidget());
-    box->setAccessibleName(name);
+    auto *box = new ui::CheckBox(view.roles(), name, section->parentWidget());
     box->setChecked(loadPreferences().*member);
     section->addWidget(box);
     QObject::connect(box, &QCheckBox::clicked, &view, [&view, member](bool checked) {
@@ -204,10 +203,10 @@ void build(ui::SettingsForm &view)
 
 }  // namespace
 
-/// Returns the "Time" tab.
+/// Returns the "Time" section.
 ui::SettingsTab settingsTab()
 {
-    return {"time", [] { return QCoreApplication::translate("clk::Settings", "Time"); }, build};
+    return {"time", [] { return QCoreApplication::translate("clk::Settings", "Time"); }, build, QStringLiteral("Time")};
 }
 
 }  // namespace clk

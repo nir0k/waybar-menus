@@ -66,6 +66,8 @@ GpuSensors findGpuSensors(const QString &device);
 QList<DriveSensor> findDrives(const QString &hwmon = QStringLiteral("/sys/class/hwmon"));
 /// Reads a sysfs temperature as rounded degrees Celsius; -1 if it cannot be read.
 int readTemperature(const QString &path);
+/// Reports whether the processor or the graphics card has a temperature sensor.
+bool hasTemperatureSensors();
 /// Reports whether the interval of `time` has no sample yet.
 bool sampleDue(const State &state, qint64 time);
 /// Adds a sample made from the counters read at `time`, dropping the oldest ones beyond the limit.

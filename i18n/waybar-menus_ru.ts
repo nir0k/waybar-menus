@@ -759,7 +759,8 @@
         <message>
             <location filename="../src/modules/system/settings_section.cpp" line="155" />
             <source>Disk free</source>
-            <translation>Свободно на диске</translation>
+            <translation>Свободно
+на диске</translation>
         </message>
         <message>
             <location filename="../src/modules/system/settings_section.cpp" line="156" />
@@ -773,16 +774,12 @@
         </message>
         <message>
             <location filename="../src/modules/system/settings_section.cpp" line="167" />
-            <source>CPU, memory, disk</source>
-            <translation>Процессор, память, диски</translation>
+            <source>System</source>
+            <translation>Система</translation>
         </message>
         <message>
-        <source>Temperature</source>
-        <translation>Температура</translation>
-    </message>
-    <message>
-        <source>CPU temperature</source>
-        <translation>Температура процессора</translation>
+        <source>Temperatures</source>
+        <translation>Температуры</translation>
     </message>
     <message>
         <source>CPU temperature warning</source>
@@ -791,10 +788,6 @@
     <message>
         <source>CPU temperature critical</source>
         <translation>Критическая температура процессора</translation>
-    </message>
-    <message>
-        <source>GPU temperature</source>
-        <translation>Температура видеокарты</translation>
     </message>
     <message>
         <source>GPU temperature warning</source>
@@ -863,6 +856,16 @@
             <translation>Палитра</translation>
         </message>
         <message>
+            <location filename="../src/core/settings_form.cpp" line="52" />
+            <source>Language</source>
+            <translation>Язык</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_form.cpp" line="52" />
+            <source>System</source>
+            <translation>Системный</translation>
+        </message>
+        <message>
             <location filename="../src/core/settings_form.cpp" line="55" />
             <source>Mode</source>
             <translation>Режим</translation>
@@ -894,7 +897,7 @@
         </message>
     </context>
     <context>
-        <name>ui::SettingsWindow</name>
+        <name>ui::SettingsPage</name>
         <message>
             <location filename="../src/core/settings_window.cpp" line="28" />
             <source>Settings</source>
@@ -904,6 +907,11 @@
             <location filename="../src/core/settings_window.cpp" line="44" />
             <source>Sections</source>
             <translation>Разделы</translation>
+        </message>
+        <message>
+            <location filename="../src/core/settings_window.cpp" line="130" />
+            <source>Close</source>
+            <translation>Закрыть</translation>
         </message>
     </context>
 <context>

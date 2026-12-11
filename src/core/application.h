@@ -1,7 +1,7 @@
 #pragma once
 
 #include <QByteArray>
-#include <QTranslator>
+#include <QString>
 
 class QCoreApplication;
 class QLocalServer;
@@ -11,15 +11,9 @@ namespace core {
 /// Gives the application the name of the program.
 void setUpApplication(QCoreApplication &app);
 
-/// The translation of the system language for as long as the object lives; English is built in.
-class Translation {
-public:
-    /// Installs the translation, if there is one.
-    Translation();
-
-private:
-    QTranslator m_translator;
-};
+/// Installs the translation and the default locale of the chosen interface language; English is
+/// built in. Needs the application object. Calling it again follows a changed setting.
+void applyLanguage();
 
 /// Makes `server` the single instance of a popup or window. Returns false if one is already
 /// running under that name; it has then been connected to and sent the message.

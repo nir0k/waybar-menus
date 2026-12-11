@@ -48,11 +48,11 @@ void savePreferences(const Preferences &p)
     file.setValue("time/observances", p.observances);
 }
 
-/// Follows the locale unless a day was chosen.
+/// Follows the system locale, whatever the interface language, unless a day was chosen.
 Qt::DayOfWeek firstDay(WeekStart weekStart)
 {
     if (weekStart == WeekStart::System)
-        return QLocale().firstDayOfWeek();
+        return QLocale::system().firstDayOfWeek();
     return weekStart == WeekStart::Sunday ? Qt::Sunday : Qt::Monday;
 }
 

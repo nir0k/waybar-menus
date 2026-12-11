@@ -87,7 +87,7 @@ qt_add_executable(waybar-menus src/main.cpp ${CORE_SOURCES} ${AUDIO_SOURCES} ${S
 target_compile_options(waybar-menus PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(waybar-menus PRIVATE audio-volume system-stats time-core Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Network LayerShellQt::Interface KF6::PulseAudioQt PkgConfig::CANBERRA PkgConfig::PULSE)
 
-set(AUDIO_ICONS VolumeMuted VolumeLow VolumeMedium VolumeHigh Microphone MicrophoneMuted Settings ChevronDown ChevronLeft ChevronRight Close Reset Cpu Memory HardDrive GpuCard Temperature)
+set(AUDIO_ICONS VolumeMuted VolumeLow VolumeMedium VolumeHigh Microphone MicrophoneMuted Settings ChevronDown ChevronLeft ChevronRight Close Reset Cpu Memory HardDrive GpuCard Temperature Time Check)
 set(AUDIO_ICON_FILES "")
 foreach(name IN LISTS AUDIO_ICONS)
     list(APPEND AUDIO_ICON_FILES icons/${name}.svg)
@@ -117,6 +117,8 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_palettes.py AND EXISTS ${DE
     add_test(NAME palettes_current COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_palettes.py ${DESIGN_SYSTEM_DIR} --check)
 endif()
 add_test(NAME bluetooth_autoswitch COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_bluetooth_autoswitch.sh)
+
+add_test(NAME bar_status COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_bar_status.sh $<TARGET_FILE:waybar-menus>)
 
 add_test(NAME legacy_command COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_legacy_command.sh $<TARGET_FILE:waybar-menus>)
 

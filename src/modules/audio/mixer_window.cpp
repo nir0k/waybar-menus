@@ -332,12 +332,16 @@ void MixerWindow::rebuild()
 
     QSet<quint32> used;
     QVBoxLayout *outputs = nullptr;
+    // Kept apart from the layout, which counts widgets that are not shown yet as empty.
+    bool outputListed = false;
     for (const auto direction : {audio::Direction::Output, audio::Direction::Input}) {
         const bool output = direction == audio::Direction::Output;
         QVBoxLayout *layout = newPage(output ? OutputTab : InputTab);
         if (output)
             outputs = layout;
         const auto list = devices(direction);
+        if (output)
+            outputListed = !list.isEmpty();
         // A card's profile is offered once per tab, on the first of its devices there.
         QSet<quint32> offered;
         for (const Device *device : list) {
@@ -363,8 +367,9 @@ void MixerWindow::rebuild()
         inner->addWidget(name);
         addProfiles(inner, frame, card->index());
         outputs->addWidget(frame);
+        outputListed = true;
     }
-    if (outputs->isEmpty())
+    if (!outputListed)
         outputs->addWidget(note(tr("No output device"), outputs->parentWidget()));
 
     QVBoxLayout *layout = newPage(ApplicationsTab);

@@ -299,7 +299,7 @@ rm -rf ~/.local/share/audio-control ~/.config/audio-control
 - The Bluetooth module is covered by tests with a simulated BlueZ service and radio switch only. It has not been verified with real pairing, real devices or a restart.
 - If the popup is killed while the "Add device" view is open, this computer may stay visible until BlueZ ends it, by default after 180 seconds. The same timeout can end the visibility while the view stays open; the view then says so.
 - The Bluetooth module works with one adapter, the first powered one.
-- The switching to a connected headset is covered by tests with a simulated sound server only. It has not been verified with real Bluetooth hardware, including switching between the music and headset profiles.
+- Switching to a connected headset has been verified on real hardware with a WH-CH520 headset only. Other cases, such as a restart of the process, are covered by tests with a simulated sound server.
 - The Waybar tooltip is drawn over the top of the popup while the pointer stays on the module.
 - Enter does not press the buttons of the sound popup; use Space or the mouse.
 - Long device names are cut off, and the open device list can be wider than the popup.
